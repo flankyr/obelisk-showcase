@@ -80,7 +80,7 @@ More than 67,000 rules were tested in all. None beat holding the fund by more th
 | Problem | Decision |
 |---|---|
 | Free option quotes contain impossible prices | Every quote is checked against no-arbitrage bounds first. On the SPY screen shown here, 197 of 1,237 were removed. |
-| The GARCH forecast looked useful but was less accurate than implied volatility alone | It was measured out of sample and cut to 30% of the forecast. The edge is shown as a range, and no trade is recommended when that range includes zero. |
+| The GARCH forecast looked useful but was less accurate than implied volatility alone | It was measured out of sample and cut to 30% of the forecast. The edge is shown as a range, and no position size is suggested when that range includes zero. |
 | A high win rate looks like an edge | Every trade is priced at two sets of odds, and backtests are compared with holding the fund at the same exposure. |
 | Starting Python and SciPy for each price was slow | One engine process stays running. Long jobs run separately, so they cannot block a price. |
 
@@ -96,7 +96,7 @@ More than 1,500 engine tests and 200 API tests run on every change. They include
 
 - expected value of zero at market odds for every strategy
 - simulated touch probabilities against the closed-form solution
-- no exit rule changes expected value at market odds
+- no exit rule changes expected value at market odds, before costs
 
 The installer is built on GitHub, then installed, used and removed on a separate clean Windows machine.
 

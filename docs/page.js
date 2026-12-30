@@ -250,6 +250,9 @@
   $("chapters").onclick = (e) => { const b = e.target.closest("button"); if (b) { film.currentTime = +b.dataset.t; film.play().catch(() => {}); } };
   film.ontimeupdate = () => { let k = -1; CH.forEach(([, t], i) => { if (film.currentTime >= t - .05) k = i; }); [...$("chapters").querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-current", i === k)); };
 
+  // the README's video button lands here: start it, muted, since it has no sound
+  if (location.hash === "#video") { film.muted = true; film.play().catch(() => {}); }
+
   // ---------- start ----------
   themeLabel(); update(); buildScatter();
   let wide = innerWidth; addEventListener("resize", () => { if (innerWidth === wide) return; wide = innerWidth; stopAnim(); drawPayoff(); drawSim(1); buildScatter(); }); if (document.fonts) document.fonts.ready.then(() => { if (!raf) drawSim(1); });

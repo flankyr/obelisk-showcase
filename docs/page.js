@@ -43,6 +43,8 @@
   // ---------- state ----------
   const C = (K, side) => ({ type: "call", K, side }), P = (K, side) => ({ type: "put", K, side });
   const TRADES = {
+    covered: { name: "Covered call", about: "Holds 100 shares and sells a call on them. The premium is income, and it caps the gain.", legs: [{ type: "stock", side: 1 }, C(105, -1)] },
+    csp: { name: "Cash-secured put", about: "Sells a put with the cash set aside to buy the shares. It profits if the stock does not fall much.", legs: [P(95, -1)] },
     condor: { name: "Iron condor", about: "Sells a put spread and a call spread. It profits if the stock stays between them.", legs: [P(86, 1), P(92, -1), C(108, -1), C(114, 1)] },
     putspread: { name: "Put credit spread", about: "Sells a put and buys a lower one. It profits if the stock does not fall much.", legs: [P(88, 1), P(95, -1)] },
     callspread: { name: "Call debit spread", about: "Buys a call and sells a higher one. It profits if the stock rises.", legs: [C(100, 1), C(108, -1)] },
@@ -51,6 +53,7 @@
   };
   const st = { trade: "condor", days: 45, iv: 25, fv: 21, target: 50, stop: 100, view: "rules", seed: 7 };
   const input = () => ({ legs: TRADES[st.trade].legs, S, days: st.days, iv: st.iv / 100, fv: st.fv / 100, target: st.target, stop: st.stop });
+  const hasShares = () => TRADES[st.trade].legs.some((l) => l.type === "stock");
   let A, R, z = E.draws(4000, st.seed);
 
   $("strategies").innerHTML = Object.entries(TRADES).map(([k, t]) => `<button type="button" role="radio" data-k="${k}" aria-checked="${k === st.trade}">${t.name}</button>`).join("");
@@ -63,7 +66,7 @@
     A = E.analyze(input()); R = E.simulate(input(), z);
     for (const k of ["days", "iv", "fv", "target", "stop"]) { const i = $(k); i.style.setProperty("--fill", (i.value - i.min) / (i.max - i.min) * 100 + "%"); }
     $("o-days").textContent = st.days; $("o-iv").textContent = st.iv + "%"; $("o-fv").textContent = st.fv + "%";
-    const basis = A.mid >= 0 ? "debit" : "credit";
+    const basis = hasShares() ? "premium" : A.mid >= 0 ? "debit" : "credit";
     $("o-target").textContent = st.target ? st.target + "% of " + basis : "Off"; $("o-stop").textContent = st.stop ? st.stop + "% of " + basis : "Off";
     stopAnim(); drawPayoff(); drawStats(); drawReading(); drawSim(1); drawTable();
   }
@@ -71,9 +74,9 @@
   // ---------- numbers ----------
   function drawStats() {
     const g = A.greeks, rows = [
-      [A.mid >= 0 ? "Debit" : "Credit", usd(Math.abs(A.mid)), "per contract"],
+      hasShares() ? ["Cost", usd(A.mid), "100 shares less " + usd(-A.premium) + " premium"] : [A.mid >= 0 ? "Debit" : "Credit", usd(Math.abs(A.mid)), "per contract"],
       ["Max profit", usd(A.maxProfit), ""],
-      ["Max loss", usd(A.maxLoss), ""],
+      ["Max loss", usd(A.maxLoss), st.trade === "covered" || st.trade === "csp" ? "if the stock goes to $0" : ""],
       ["Chance of profit", pct(A.chance), pct(A.chanceMarket) + " at market odds"],
       ["Theoretical edge", `<span class="${tone(A.edge)}">${usd(A.edge, true)}</span>`, "after " + "$" + A.cost.toFixed(2) + " costs"],
       ["Theta", usd(g.theta, true), "a day"],
@@ -93,14 +96,15 @@
   }
 
   // ---------- payoff chart with draggable strikes ----------
+  const strikes = (legs) => legs.filter((l) => l.type !== "stock");
   let geo;
   function drawPayoff() {
     const box = $("payoff"), W = Math.max(300, box.clientWidth), small = W < 520, H = small ? 300 : 372, L = small ? 50 : 62, Rr = 12, T = 16, B = 58, focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.leg : null;
     const legs = TRADES[st.trade].legs, sd = Math.max(st.iv, st.fv) / 100 * Math.sqrt(A.T);
-    const far = Math.max(...legs.map((l) => Math.abs(l.K - S))), half = Math.min(75, Math.max(16, 280 * sd, drag ? geo.half : far * 1.25));
+    const far = Math.max(...strikes(legs).map((l) => Math.abs(l.K - S))), half = Math.min(75, Math.max(16, 280 * sd, drag ? geo.half : far * 1.25));
     const x0 = S - half, x1 = S + half, xs = [];
     for (let i = 0; i <= 200; i++) xs.push(x0 + (x1 - x0) * i / 200);
-    legs.forEach((l) => xs.push(l.K)); A.breakevens.forEach((b) => { if (b > x0 && b < x1) xs.push(b); }); xs.sort((a, b) => a - b);
+    strikes(legs).forEach((l) => xs.push(l.K)); A.breakevens.forEach((b) => { if (b > x0 && b < x1) xs.push(b); }); xs.sort((a, b) => a - b);
     const today = (x) => (E.value(legs, x, A.T, st.iv / 100)) * 100 - A.entry;
     const ys = xs.map(A.pnl); let lo = Math.min(0, ...ys), hi = Math.max(0, ...ys); const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
     const X = (v) => L + (v - x0) / (x1 - x0) * (W - L - Rr), Y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
@@ -112,7 +116,7 @@
     const step = nice((hi - lo) / 5), ticks = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
     const xstep = nice((x1 - x0) / (small ? 4 : 7)), xt = []; for (let v = Math.ceil(x0 / xstep) * xstep; v <= x1; v += xstep) xt.push(v);
     // legs that share a strike move together
-    const groups = []; legs.forEach((l, i) => { const g = groups.find((q) => q.K === l.K && st.trade === "straddle"); g ? g.ids.push(i) : groups.push({ K: l.K, ids: [i], side: l.side, type: l.type }); });
+    const groups = []; legs.forEach((l, i) => { if (l.type === "stock") return; const g = groups.find((q) => q.K === l.K && st.trade === "straddle"); g ? g.ids.push(i) : groups.push({ K: l.K, ids: [i], side: l.side, type: l.type }); });
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Payoff at expiry by stock price">
       <defs><clipPath id="up"><rect x="0" y="0" width="${W}" height="${Y(0)}"/></clipPath><clipPath id="dn"><rect x="0" y="${Y(0)}" width="${W}" height="${H}"/></clipPath></defs>
       ${ticks.map((v) => `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 9}" y="${Y(v) + 4}" text-anchor="end">${usd(v)}</text>`).join("")}
@@ -145,7 +149,7 @@
   function move(ids, K) {
     const legs = TRADES[st.trade].legs, id = ids.split(",").map(Number); K = Math.round(K);
     let lo = Math.ceil(geo.x0) + 1, hi = Math.floor(geo.x1) - 1;
-    if (id.length === 1) { const i = id[0], n = legs.map((l) => l.K); // keep the strikes in order
+    if (id.length === 1) { const i = 0, n = [legs[id[0]].K, ...strikes(legs).filter((l) => l !== legs[id[0]]).map((l) => l.K)]; // keep the strikes in order
       const sorted = [...n].sort((a, b) => a - b), k = sorted.indexOf(n[i]); if (k > 0) lo = sorted[k - 1] + 1; if (k < n.length - 1) hi = sorted[k + 1] - 1; }
     K = Math.max(lo, Math.min(hi, K)); if (legs[id[0]].K === K) return;
     id.forEach((i) => { legs[i].K = K; }); update();

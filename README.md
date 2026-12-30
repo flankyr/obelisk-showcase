@@ -61,7 +61,7 @@ About 67,000 trading rules were tested on historical option prices, after the bi
 
 <a href="https://flankyr.github.io/obelisk-showcase/#research"><picture><source media="(prefers-color-scheme: dark)" srcset="images/research-dark.webp"><img src="images/research-light.webp" alt="Win rate against average result for 105 trades. 42 clearly made money after costs. None clearly beat holding the fund at the same exposure."></picture></a>
 
-*105 trades entered weekly on SPY, QQQ and IWM, 2008 to 2025. 42 clearly made money. Compared with holding the fund at the same exposure, none clearly did better and eight clearly did worse.*
+*105 trades entered weekly on SPY, QQQ and IWM, 2008 to 2025. 42 clearly made money, including all 25 cash-secured puts and covered calls. Compared with holding the fund at the same exposure, none clearly did better and eight clearly did worse.*
 
 The app uses these results directly: each trade shows its record, and trade types that lost money rank lower on the funds tested. [Method and full results](docs/tested-rules.md)
 
@@ -73,7 +73,7 @@ All data is stored on the user's computer. There is no Obelisk server. Provider 
 
 ## Testing
 
-1,500 engine tests and 199 API tests run on every change. They include:
+More than 1,500 engine tests and 200 API tests run on every change. They include:
 
 - expected value of zero at market odds for every strategy
 - simulated touch probabilities against the closed-form solution
@@ -86,6 +86,9 @@ The installer is built on GitHub, then installed, used and removed on a separate
 ### 2.11.1
 - Volatility and payoff charts scaled to the prices that matter
 - Days to expiry shown from the last close when prices are from then
+- Screener lists always include the best trades of every strategy. Covered calls and cash-secured puts could be pushed off by spreads
+- Exit rules on covered calls are measured against the option premium, not the cost of the shares
+- New app icon
 
 ### 2.11.0
 - Backtest record in the Analyzer, from SPY, QQQ and IWM option prices, 2008 to 2025

@@ -14,11 +14,13 @@
   const pdf = (x) => 0.3989422804014327 * Math.exp(-x * x / 2);
 
   function price(type, S, K, T, v) {
+    if (type === "stock") return S;
     if (T <= 0 || v <= 0) return Math.max(0, type === "call" ? S - K : K - S);
     const sd = v * Math.sqrt(T), d1 = (Math.log(S / K) + (RATE + v * v / 2) * T) / sd, k = K * Math.exp(-RATE * T);
     return type === "call" ? S * cdf(d1) - k * cdf(d1 - sd) : k * cdf(sd - d1) - S * cdf(-d1);
   }
   function greeks(type, S, K, T, v) {
+    if (type === "stock") return { delta: 1, vega: 0, theta: 0 };
     const q = Math.sqrt(T), sd = v * q, d1 = (Math.log(S / K) + (RATE + v * v / 2) * T) / sd, d2 = d1 - sd;
     const s = type === "call" ? 1 : -1;
     return {
@@ -28,16 +30,17 @@
     };
   }
   const value = (legs, S, T, v) => legs.reduce((a, l) => a + l.side * price(l.type, S, l.K, T, v), 0);
-  const payoff = (legs, S) => legs.reduce((a, l) => a + l.side * Math.max(0, l.type === "call" ? S - l.K : l.K - S), 0);
+  const payoff = (legs, S) => legs.reduce((a, l) => a + l.side * (l.type === "stock" ? S : Math.max(0, l.type === "call" ? S - l.K : l.K - S)), 0);
 
   // Everything on the page except the simulation. Dollar amounts are per contract.
   function analyze({ legs, S, days, iv, fv }) {
     const T = days / 365, mid = value(legs, S, T, iv) * SHARES;
-    const cost = legs.length * (COMMISSION + HALF_SPREAD * SHARES);
+    const options = legs.filter((l) => l.type !== "stock"), premium = value(options, S, T, iv) * SHARES;
+    const cost = options.length * (COMMISSION + HALF_SPREAD * SHARES);
     const entry = mid + cost; // what a held trade has to earn back; interest is ignored in the payoff chart
     const pnl = (x) => payoff(legs, x) * SHARES - entry;
-    const ks = [...new Set(legs.map((l) => l.K))].sort((a, b) => a - b);
-    const slope = legs.reduce((a, l) => a + (l.type === "call" ? l.side : 0), 0);
+    const ks = [...new Set(options.map((l) => l.K))].sort((a, b) => a - b);
+    const slope = legs.reduce((a, l) => a + (l.type === "put" ? 0 : l.side), 0);
     const ends = [0, ...ks].map(pnl);
     const maxProfit = slope > 0 ? Infinity : Math.max(...ends), maxLoss = slope < 0 ? Infinity : -Math.min(...ends);
     // breakevens: the payoff is straight between strikes
@@ -57,7 +60,7 @@
     };
     const g = { delta: 0, theta: 0, vega: 0 };
     for (const l of legs) { const x = greeks(l.type, S, l.K, T, iv); for (const n in g) g[n] += l.side * x[n] * SHARES; }
-    return { T, mid, cost, entry, pnl, maxProfit, maxLoss, breakevens: be, chanceMarket: chance(iv), chance: chance(fv),
+    return { T, mid, premium, cost, entry, pnl, maxProfit, maxLoss, breakevens: be, chanceMarket: chance(iv), chance: chance(fv),
       fair: value(legs, S, T, fv) * SHARES, edge: value(legs, S, T, fv) * SHARES - mid - cost, greeks: g,
       density: (x, v) => x <= 0 ? 0 : pdf((Math.log(x / S) - (RATE - v * v / 2) * T) / (v * Math.sqrt(T))) / (x * v * Math.sqrt(T)) };
   }
@@ -79,7 +82,7 @@
   // Prices follow the forecast volatility; the option is marked each day at implied volatility.
   function simulate({ legs, S, days, iv, fv, target, stop }, z) {
     const paths = z.length / MAX_DAYS, dt = 1 / 365, n = days, A = analyze({ legs, S, days, iv, fv });
-    const drift = (RATE - fv * fv / 2) * dt, vol = fv * Math.sqrt(dt), basis = Math.abs(A.mid);
+    const drift = (RATE - fv * fv / 2) * dt, vol = fv * Math.sqrt(dt), basis = Math.abs(A.premium); // exit rules go by the premium, shares or not
     // value of the position on a grid of prices, for every day
     const G = 256, w = Math.max(fv, iv) * Math.sqrt(days / 365) * 5 + 0.05, lo = -w, step = 2 * w / (G - 1);
     const grid = new Float32Array((n + 1) * G);

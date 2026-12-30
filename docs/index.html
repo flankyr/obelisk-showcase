@@ -99,9 +99,9 @@
   </section>
 
   <section id="video" class="walk">
-    <h2>The app in 68 seconds</h2>
+    <h2>The engine in 71 seconds</h2>
     <div class="walk-body">
-      <video id="film" controls playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Walkthrough of the Obelisk desktop app, with on-screen captions and no sound"><source src="assets/walkthrough.mp4" type="video/mp4"></video>
+      <video id="film" controls playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Walkthrough of Obelisk: screener, Black–Scholes model, the Greeks, volatility surface, Monte Carlo simulation, exit rules and backtest. On-screen captions, no sound"><source src="assets/walkthrough.mp4" type="video/mp4"></video>
       <ol id="chapters"></ol>
     </div>
     <p class="note">No sound. SPY closing quotes for December 28, 2026.</p>
@@ -110,7 +110,7 @@
   <section class="built">
     <h2>How it is built</h2>
     <dl>
-      <div><dt>Engine</dt><dd>Python, NumPy and SciPy. American option pricing, volatility curves fitted to each expiry, a volatility forecast, and 20,000-path simulation.</dd></div>
+      <div><dt>Engine</dt><dd>Python, NumPy and SciPy. Black–Scholes and American option pricing, SVI volatility curves, a GARCH(1,1) forecast, and 20,000-path Monte Carlo simulation.</dd></div>
       <div><dt>App</dt><dd>React and TypeScript in Electron, with a Node API that listens only on the user's own computer. There is no Obelisk server.</dd></div>
       <div><dt>Checks</dt><dd>1,500 engine tests and 199 API tests on every change. GitHub builds the installer, installs it on a clean Windows machine and uses it before it is accepted.</dd></div>
       <div><dt>Availability</dt><dd>Version 2.11.0, in private testing. No public download yet, pending market data licensing.</dd></div>

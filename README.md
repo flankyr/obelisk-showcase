@@ -4,7 +4,7 @@
 
 <p>
 <a href="https://flankyr.github.io/obelisk-showcase/"><img src="images/button-demo.svg" alt="Open the interactive demo" height="52"></a>&nbsp;
-<a href="https://flankyr.github.io/obelisk-showcase/#video"><picture><source media="(prefers-color-scheme: dark)" srcset="images/button-video-dark.svg"><img src="images/button-video-light.svg" alt="Watch the video, 74 seconds" height="52"></picture></a>
+<a href="https://flankyr.github.io/obelisk-showcase/#video"><picture><source media="(prefers-color-scheme: dark)" srcset="images/button-video-dark.svg"><img src="images/button-video-light.svg" alt="Watch the video, 2 minutes 38 seconds" height="52"></picture></a>
 </p>
 
 This is the demo page, recorded. The real one runs in your browser: drag the strikes, set your own volatility forecast, and test exit rules on 4,000 simulated paths. It uses model prices, not market data.

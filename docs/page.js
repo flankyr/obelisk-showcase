@@ -262,7 +262,7 @@
   radios($("exit"), (b) => { view.exit = +b.dataset.x; drawResearch(); drawNumbers(); }); drawNumbers();
 
   // ---------- video chapters ----------
-  const film = $("film"), CH = [["Screener", 5.1], ["Black–Scholes", 12.6], ["The Greeks", 21.2], ["SVI surface", 28.4], ["Monte Carlo", 36.6], ["Exit rules, CVaR", 41.5], ["Backtest", 51.5], ["Tests", 63.05]];
+  const film = $("film"), CH = [["Screener", 5.9], ["Trade analyzer", 37.6], ["The Greeks", 50.6], ["Black–Scholes", 64.4], ["SVI surface", 75.8], ["Monte Carlo", 90.2], ["Exit rules, CVaR", 99.7], ["Backtest", 119.3], ["Tests", 146.3]];
   $("chapters").innerHTML = CH.map(([n, t]) => `<li><button type="button" data-t="${t}">${n}<span>${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}</span></button></li>`).join("");
   $("chapters").onclick = (e) => { const b = e.target.closest("button"); if (b) { film.currentTime = +b.dataset.t; film.play().catch(() => {}); } };
   film.ontimeupdate = () => { let k = -1; CH.forEach(([, t], i) => { if (film.currentTime >= t - .05) k = i; }); [...$("chapters").querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-current", i === k)); };

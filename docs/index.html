@@ -23,7 +23,7 @@
 <a class="skip" href="#lab">Skip to the demo</a>
 <header class="top">
   <a class="brand" href="#top" id="top">
-    <svg viewBox="0 0 20 32" width="17" height="27" aria-hidden="true"><path d="M5.4 5.4 3.6 27H10V5.4Z" fill="var(--text)"/><path d="M14.6 5.4 16.4 27H10V5.4Z" fill="var(--text-3)"/><path d="M1.5 28.5h17V32h-17Z" fill="var(--text)"/><path d="M10 0 5.4 5.4h9.2Z" fill="var(--brass)"/></svg>
+    <svg viewBox="0 0 20 32" width="17" height="27" aria-hidden="true"><defs><linearGradient id="ol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece6da"/><stop offset="1" stop-color="#bdb4a3"/></linearGradient><linearGradient id="od" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#978e7f"/><stop offset="1" stop-color="#635b50"/></linearGradient><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d48c"/><stop offset="1" stop-color="#d0a04c"/></linearGradient><linearGradient id="oh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98836"/><stop offset="1" stop-color="#8f6524"/></linearGradient></defs><path d="M1.5 26.9 10 25.4l8.5 1.5L10 28.5Z" fill="#e0d8c9"/><path d="M5.4 5.2 10 6.4V27.3L3.6 26.2Z" fill="url(#ol)"/><path d="M14.6 5.2 10 6.4V27.3L16.4 26.2Z" fill="url(#od)"/><path d="M10 0 5.4 5.2 10 6.4Z" fill="url(#og)"/><path d="M10 0l4.6 5.2L10 6.4Z" fill="url(#oh)"/><path d="M1.5 26.9 10 28.5V32L1.5 30.4Z" fill="#c6bdac"/><path d="M18.5 26.9 10 28.5V32L18.5 30.4Z" fill="#6a6154"/></svg>
     Obelisk
   </a>
   <nav aria-label="Page">
@@ -109,7 +109,7 @@
   </section>
 
   <section id="video" class="walk">
-    <h2>The engine in 75 seconds</h2>
+    <h2>The engine in 74 seconds</h2>
     <div class="walk-body">
       <video id="film" controls playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Walkthrough of Obelisk: screener, Black–Scholes model, the Greeks, volatility surface, Monte Carlo simulation, exit rules and backtest. On-screen captions, no sound"><source src="assets/walkthrough.mp4" type="video/mp4"></video>
       <ol id="chapters"></ol>
@@ -122,7 +122,7 @@
       <div><dt>Engine</dt><dd>Python, NumPy and SciPy. Black–Scholes–Merton pricing, SVI volatility curves, a GARCH(1,1) forecast, and 20,000-path Monte Carlo simulation.</dd></div>
       <div><dt>App</dt><dd>React and TypeScript in Electron, with a Node API that listens only on the user's own computer. There is no Obelisk server.</dd></div>
       <div><dt>Checks</dt><dd>More than 1,500 engine tests and 200 API tests on every change. GitHub builds the installer, installs it on a clean Windows machine and uses it before it is accepted.</dd></div>
-      <div><dt>Availability</dt><dd>Version 2.12.0, in private testing. No public download yet, pending market data licensing.</dd></div>
+      <div><dt>Availability</dt><dd>Version 2.12.1, in private testing. No public download yet, pending market data licensing.</dd></div>
     </dl>
   </section>
 </main>

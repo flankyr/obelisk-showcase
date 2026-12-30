@@ -2,42 +2,78 @@
 
 Options screening, pricing and simulation for Windows.
 
+**[Interactive demo](https://flankyr.github.io/obelisk-showcase/)** · [Video](https://flankyr.github.io/obelisk-showcase/#video) · [Research results](docs/tested-rules.md)
+
+[![Walkthrough: screening SPY, opening a trade and simulating its exit rules](images/walkthrough.gif)](https://flankyr.github.io/obelisk-showcase/)
+
 | | |
 |---|---|
-| Current version | 2.8.1 |
+| Current version | 2.11.0 |
 | Platform | Windows 10 and 11, 64-bit |
 | Availability | Private testing. No public download yet, pending market data licensing. |
-| Source | Private. This repository holds documentation and screenshots. |
+| Source | Private. This repository holds the demo page, documentation and screenshots. |
 
-![Screener: SPY option trades ranked by score, with payoff shape, max profit, max loss, chance of profit and theoretical edge](images/screener.png)
-
-*Screener. SPY, closing quotes for December 28, 2026.*
+The demo runs in the browser. It prices five option trades with adjustable strikes, expiry and volatility, and simulates 4,000 price paths. It uses model prices, not market data.
 
 ## Features
 
 | Module | Function |
 |---|---|
 | Screener | Prices up to six expiries across 17 strategies and ranks them by theoretical edge, tail risk, time decay and liquidity |
-| Analyzer | Payoff, Greeks, breakevens, theoretical value and transaction cost, with editable strikes |
+| Analyzer | Payoff, Greeks, breakevens, theoretical value, edge range and transaction cost, with editable strikes |
+| Backtest record | Average result, win rate and worst losses of the closest tested trade, 2008 to 2025 |
 | Simulation | 20,000 price paths per trade; compares profit targets, stops and time exits with holding to expiry |
 | Volatility | Fitted volatility curves, term structure, and implied against realized volatility |
 | Backtester | Replays archived option chains one day at a time, using only data available on each date |
-| Sandbox | Paper trading with commissions, assignment and exit rules |
+| Sandbox | Paper trading with commissions, assignment, exit rules, and suggested trades to approve or skip |
 | Position log | Trade journal in USD and CAD |
 
-![Analyzer: SPY iron condor with payoff diagram, Greeks, legs, max loss and transaction cost](images/analyzer.png)
+![Screener: SPY option trades ranked by score, with payoff shape, max profit, max loss, chance of profit and theoretical edge](images/screener.png)
 
-*Analyzer. Iron condor, 59 days to expiry.*
+*Screener. SPY, closing quotes for December 28, 2026.*
+
+![Analyzer: SPY long call with payoff diagram, Greeks, theoretical edge with its range, and backtest record](images/analyzer.png)
+
+*Analyzer. The edge range covers the usual error of the volatility forecast. Here it includes zero, so no position size is suggested.*
 
 ![Simulation: price paths, profit and loss at exit, and exit rules compared with holding to expiry](images/simulation.png)
 
-*Simulation of the same trade at market odds. Exit rules cut the average of the worst 5% of outcomes by more than half and leave the expected result unchanged at minus the trading costs.*
+*Simulation of the same trade with a 50% stop and an exit seven days before expiry.*
+
+![Sandbox: a suggested trade that was approved, the open position and the account value](images/sandbox.png)
+
+*Sandbox. Suggested trades wait for approval, and every suggestion is scored at expiry whether it was taken or not.*
 
 ![Volatility: fitted curve for each expiry, term structure, and realized against implied volatility](images/volatility.png)
 
 *Volatility. Fitted curves and term structure.*
 
+## Research
+
+About 67,000 trading rules were tested on historical option prices, after the bid-ask spread and commissions. **None beat the market.**
+
+[![Win rate against average result for 105 trades. 42 clearly made money after costs. None clearly beat holding the fund at the same exposure.](images/research.gif)](https://flankyr.github.io/obelisk-showcase/#research)
+
+*105 trades entered weekly on SPY, QQQ and IWM, 2008 to 2025. 42 clearly made money. Compared with holding the fund at the same exposure, none did better and eight did worse.*
+
+The app uses these results directly: each trade shows its record, and trade types that lost money rank lower on the funds tested. [Method and full results](docs/tested-rules.md)
+
 ## Release notes
+
+### 2.11.0
+- Backtest record in the Analyzer, from SPY, QQQ and IWM option prices, 2008 to 2025
+- Backtested rule as a source for suggested Sandbox trades
+- Volatility forecast changed to 70% implied volatility and 30% GARCH, which had a lower out-of-sample error than GARCH alone
+
+### 2.10.0
+- Suggested Sandbox trades, with a record of predicted against actual results
+
+### 2.9.0
+- Theoretical edge shown as a range, from forecast errors measured on 483 stocks and the S&P 500
+- Volatility fitting about seven times faster
+
+<details>
+<summary>Earlier releases</summary>
 
 ### 2.8.1
 - Volatility forecast changed from HAR to GARCH(1,1) after out-of-sample testing on SPY and GOOGL
@@ -55,6 +91,8 @@ Options screening, pricing and simulation for Windows.
 - Theoretical value and theoretical edge replace expected value
 - Calendar spreads valued at the near expiry
 - Sandbox trades settle at the closing price on expiry day
+
+</details>
 
 ## Method
 
@@ -87,17 +125,17 @@ All data is stored on the user's computer. There is no Obelisk server.
 
 ## Testing
 
-1,490 engine tests and 185 API tests. They include:
+1,500 engine tests and 199 API tests run on every change. They include:
 
 - expected value of zero at market odds for every strategy
 - simulated touch probabilities against the closed-form solution
 - no exit rule changes expected value at market odds
 
-## Roadmap
+The installer is built on GitHub, then installed, used and removed on a separate clean Windows machine.
 
-1. Public installer
-2. Automated paper trading
-3. Insider-transaction data
+## Status
+
+Maintained. The planned features are complete, and further work is limited to fixes and data changes. A public installer depends on market data licensing.
 
 ## Author
 

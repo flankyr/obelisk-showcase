@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obelisk: options pricing and simulation</title>
+<meta name="description" content="Price an option trade and simulate it in your browser, and explore a backtest of 105 trades on 18 years of option prices.">
+<meta property="og:title" content="Obelisk: options pricing and simulation">
+<meta property="og:description" content="Price an option trade and simulate it in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flankyr.github.io/obelisk-showcase/">
+<meta property="og:image" content="https://flankyr.github.io/obelisk-showcase/assets/poster.jpg">
+<meta name="theme-color" content="#161412">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem("obelisk-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#lab">Skip to the demo</a>
+<header class="top">
+  <a class="brand" href="#top" id="top">
+    <svg viewBox="0 0 20 32" width="17" height="27" aria-hidden="true"><path d="M5.4 5.4 3.6 27H10V5.4Z" fill="var(--text)"/><path d="M14.6 5.4 16.4 27H10V5.4Z" fill="var(--text-3)"/><path d="M1.5 28.5h17V32h-17Z" fill="var(--text)"/><path d="M10 0 5.4 5.4h9.2Z" fill="var(--brass)"/></svg>
+    Obelisk
+  </a>
+  <nav aria-label="Page">
+    <a href="#lab">Demo</a><a href="#research">Research</a><a href="#video">Video</a><a href="https://github.com/flankyr/obelisk-showcase">GitHub</a>
+  </nav>
+  <button class="quiet" id="theme" type="button">Light theme</button>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Options screening, pricing and simulation</h1>
+    <p>Obelisk is a Windows app built on a Python pricing engine. A small version of that engine runs on this page. Pick a trade and drag its strikes.</p>
+  </section>
+
+  <section id="lab" class="lab" aria-label="Interactive demo">
+    <div class="tabs" id="strategies" role="radiogroup" aria-label="Trade"></div>
+
+    <div class="bench">
+      <div class="panel dials">
+        <label class="dial"><span>Days to expiry</span><output id="o-days"></output><input type="range" id="days" min="7" max="90" step="1"></label>
+        <label class="dial"><span>Implied volatility</span><output id="o-iv"></output><input type="range" id="iv" min="10" max="80" step="1"><small>What option prices assume</small></label>
+        <label class="dial"><span>Your forecast</span><output id="o-fv"></output><input type="range" id="fv" min="10" max="80" step="1"><small>How much you think the stock will move</small></label>
+        <button class="quiet" id="match" type="button">Match the market</button>
+        <p class="note">Example stock at $100. Model prices, not market data.</p>
+      </div>
+
+      <div class="panel board">
+        <div class="board-head">
+          <h2 id="trade-name"></h2>
+          <div class="key"><span><i class="k-line"></i>At expiry</span><span><i class="k-dash"></i>Today</span><span><i class="k-area"></i>Where your forecast puts the price</span></div>
+        </div>
+        <div class="plot" id="payoff"></div>
+        <p class="reading" id="reading" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <dl class="panel stats" id="stats"></dl>
+
+    <div class="panel sim">
+      <div class="sim-head">
+        <div><h2>Simulation</h2><p class="note">4,000 price paths at your forecast volatility, checked at each daily close</p></div>
+        <label class="dial"><span id="l-target">Profit target</span><output id="o-target"></output><input type="range" id="target" min="0" max="200" step="25"></label>
+        <label class="dial"><span id="l-stop">Stop loss</span><output id="o-stop"></output><input type="range" id="stop" min="0" max="200" step="25"></label>
+        <button id="run" type="button">Run new paths</button>
+      </div>
+      <div class="sim-body">
+        <figure><figcaption>Price paths <span class="note" id="day-label"></span></figcaption><canvas id="paths" role="img" aria-label="Simulated price paths"></canvas></figure>
+        <figure>
+          <figcaption>Profit and loss
+            <span class="tabs small" role="radiogroup" aria-label="Outcomes shown"><button type="button" role="radio" data-view="rules" aria-checked="true">Exit rules</button><button type="button" role="radio" data-view="hold" aria-checked="false">Hold to expiry</button></span>
+          </figcaption>
+          <canvas id="hist" role="img" aria-label="Distribution of profit and loss"></canvas>
+        </figure>
+      </div>
+      <div class="scroll"><table id="compare"></table></div>
+    </div>
+  </section>
+
+  <section id="research" class="research">
+    <h2>A trade that wins is not always a good trade</h2>
+    <p>Each point is one kind of trade, entered every week on SPY, QQQ and IWM from 2008 to 2025, at real bid and ask prices, and held to expiry. Then compare it with simply holding the fund at the same exposure.</p>
+    <div class="controls">
+      <div class="tabs" id="mode" role="radiogroup" aria-label="Measure">
+        <button type="button" role="radio" data-mode="raw" aria-checked="true">After costs</button>
+        <button type="button" role="radio" data-mode="over" aria-checked="false">Compared with the fund</button>
+      </div>
+      <div class="tabs small" id="expiry" role="radiogroup" aria-label="Days to expiry"></div>
+    </div>
+    <div class="panel">
+      <div class="tally" id="tally" aria-live="polite"></div>
+      <div class="plot" id="scatter"></div>
+      <p class="note">Average result as a share of the most the trade can lose. "Clear" means more than two standard errors from zero.</p>
+      <details><summary>Show the numbers</summary><div class="scroll tall"><table id="research-table"></table></div></details>
+    </div>
+    <p>In all, about 67,000 rules were tested in three rounds, including early exits, moving-average filters and single stocks. None beat the market after costs, so Obelisk shows the record beside each trade and does not promise a winning one. <a href="https://github.com/flankyr/obelisk-showcase/blob/main/docs/tested-rules.md">Method and full results</a></p>
+  </section>
+
+  <section id="video" class="walk">
+    <h2>The app in 68 seconds</h2>
+    <div class="walk-body">
+      <video id="film" controls playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Walkthrough of the Obelisk desktop app, with on-screen captions and no sound"><source src="assets/walkthrough.mp4" type="video/mp4"></video>
+      <ol id="chapters"></ol>
+    </div>
+    <p class="note">No sound. SPY closing quotes for December 28, 2026.</p>
+  </section>
+
+  <section class="built">
+    <h2>How it is built</h2>
+    <dl>
+      <div><dt>Engine</dt><dd>Python, NumPy and SciPy. American option pricing, volatility curves fitted to each expiry, a volatility forecast, and 20,000-path simulation.</dd></div>
+      <div><dt>App</dt><dd>React and TypeScript in Electron, with a Node API that listens only on the user's own computer. There is no Obelisk server.</dd></div>
+      <div><dt>Checks</dt><dd>1,500 engine tests and 199 API tests on every change. GitHub builds the installer, installs it on a clean Windows machine and uses it before it is accepted.</dd></div>
+      <div><dt>Availability</dt><dd>Version 2.11.0, in private testing. No public download yet, pending market data licensing.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <p>Built by <a href="https://github.com/flankyr">Usmaan Aslam</a>, Computer Engineering, University of Toronto. Developed with AI assistance.</p>
+  <p>© 2026 Usmaan Aslam. Obelisk is an analysis tool and does not provide investment advice. Options involve substantial risk.</p>
+</footer>
+<div id="tip" role="status" hidden></div>
+<script src="engine.js"></script>
+<script src="research-data.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

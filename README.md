@@ -4,7 +4,7 @@ Options screening, pricing and simulation for Windows.
 
 **[Interactive demo](https://flankyr.github.io/obelisk-showcase/)** · [Video](https://flankyr.github.io/obelisk-showcase/#video) · [Research results](docs/tested-rules.md)
 
-[![Walkthrough: screening SPY, opening a trade and simulating its exit rules](images/walkthrough.gif)](https://flankyr.github.io/obelisk-showcase/)
+[![Walkthrough: Monte Carlo paths, the Black–Scholes solver, the SVI volatility surface and exit rules](images/walkthrough.gif)](https://flankyr.github.io/obelisk-showcase/)
 
 | | |
 |---|---|
@@ -96,10 +96,12 @@ The app uses these results directly: each trade shows its record, and trade type
 
 ## Method
 
-1. Implied volatility is solved from each quote and fitted to one curve per expiry.
-2. The curve is converted to a probability distribution for the price at expiry. Under it, every trade has an expected value of zero before costs.
-3. A separate distribution is built from a volatility forecast.
-4. Theoretical edge is the trade's value under the forecast, less market price and transaction cost.
+1. **Black–Scholes and Newton–Raphson.** Implied volatility is solved from each quote. American options are priced with a CRR binomial tree and the Barone-Adesi–Whaley approximation.
+2. **SVI volatility surface.** One curve is fitted per expiry and checked for butterfly arbitrage.
+3. **Breeden–Litzenberger density.** The curve is converted to a probability distribution for the price at expiry. Under it, every trade has an expected value of zero before costs.
+4. **GARCH(1,1) forecast.** A second distribution uses a volatility forecast, 30% GARCH and 70% implied.
+5. **Theoretical edge.** The trade's value under the forecast, less market price and transaction cost.
+6. **Monte Carlo simulation.** 20,000 price paths give the effect of exit rules on expected profit, chance of profit and CVaR.
 
 A high chance of profit does not imply an edge: [worked example](docs/win-rate-vs-edge.md). Theoretical edge depends on the forecast and is not a prediction of profit.
 

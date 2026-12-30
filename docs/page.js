@@ -245,8 +245,8 @@
   $("research-table").innerHTML = "<thead><tr>" + ["Trade", "Delta", "Days", "Trades", "Won", "Average", "Against the fund"].map((x) => `<th scope="col">${x}</th>`).join("") + "</tr></thead><tbody>" + D.map((d) => `<tr><td>${d.name}</td><td>${d.delta}</td><td>${d.days}</td><td>${d.n.toLocaleString("en-US")}</td><td>${pct(d.win)}</td><td>${spct(d.mean)} ±${pct(d.se, 1)}</td><td>${spct(d.over)} ±${pct(d.overSe, 1)}</td></tr>`).join("") + "</tbody>";
 
   // ---------- video chapters ----------
-  const film = $("film"), CH = [["Screener", 3], ["Analyzer", 13.6], ["Backtest record", 21.1], ["Simulation", 26.4], ["Volatility", 40.7], ["Sandbox", 52.6], ["Themes", 59.8]];
-  $("chapters").innerHTML = CH.map(([n, t]) => `<li><button type="button" data-t="${t}">${n}<span>0:${String(Math.floor(t)).padStart(2, "0")}</span></button></li>`).join("");
+  const film = $("film"), CH = [["Screener", 6.1], ["Black–Scholes", 13.6], ["The Greeks", 22.2], ["SVI surface", 29.4], ["Monte Carlo", 37.6], ["Exit rules, CVaR", 42.5], ["Backtest", 52.5], ["Tests", 60.1]];
+  $("chapters").innerHTML = CH.map(([n, t]) => `<li><button type="button" data-t="${t}">${n}<span>${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}</span></button></li>`).join("");
   $("chapters").onclick = (e) => { const b = e.target.closest("button"); if (b) { film.currentTime = +b.dataset.t; film.play().catch(() => {}); } };
   film.ontimeupdate = () => { let k = -1; CH.forEach(([, t], i) => { if (film.currentTime >= t - .05) k = i; }); [...$("chapters").querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-current", i === k)); };
 

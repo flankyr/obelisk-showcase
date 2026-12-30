@@ -222,34 +222,47 @@
   }
 
   // ---------- research ----------
-  const D = window.RESEARCH.map(([name, delta, days, n, mean, se, win, over, overSe]) => ({ name, delta, days, n, mean, se, win, over, overSe }));
-  const view = { mode: "raw", days: 0 };
+  const EXITS = [
+    ["Expiry", "Theta is already in these results: bought options pay it and sold options collect it. All 25 cash-secured puts and covered calls made money, as holding the fund did."],
+    ["50% profit", "Wins more often in all 105 trades, but the average falls in all 62 that made money when held. The largest gains are cut short and the bid-ask spread is paid twice."],
+    ["50% profit or stop", "The stop is half the price paid, or twice the credit received. 39 of the 43 trades that lost when held lose less. All 62 that made money make less."],
+    ["Half the time", "Half the days, with nothing else decided. Less time decay, and less time for the move that pays for it."],
+    ["Best exit, in hindsight", "The exit with the best average for each trade out of up to ten, chosen after seeing all 18 years. Nobody could have known it, and still none clearly beat the fund."],
+  ];
+  const D = window.RESEARCH.map(([name, delta, days, n, ...x]) => ({ name, delta, days, n, x: x.map(([mean, se, win, over, overSe, held, rule]) => ({ mean, se, win, over, overSe, held, rule })) }));
+  const view = { mode: "raw", days: 0, exit: 0 }, at = (d) => d.x[view.exit];
+  $("exit").innerHTML = EXITS.map(([t], i) => `<button type="button" role="radio" data-x="${i}" aria-checked="${i === 0}">${t}</button>`).join("");
   $("expiry").innerHTML = [0, 14, 30, 45, 60, 90].map((d) => `<button type="button" role="radio" data-d="${d}" aria-checked="${d === 0}">${d ? d + " days" : "All expiries"}</button>`).join("");
-  let W, dots; const H = 440, L = 50, Rr = 14, T = 14, B = 46, X = (v) => L + v * (W - L - Rr), Y = (v) => T + (.3 - v) / .8 * (H - T - B);
-  const verdict = (d) => { const [m, s] = view.mode === "raw" ? [d.mean, d.se] : [d.over, d.overSe]; return m > 2 * s ? 1 : m < -2 * s ? -1 : 0; };
+  let W, dots; const H = 440, L = 50, Rr = 14, T = 26, B = 46, X = (v) => L + v * (W - L - Rr), Y = (v) => T + (.3 - v) / .8 * (H - T - B);
+  const verdict = (d) => { const q = at(d), [m, s] = view.mode === "raw" ? [q.mean, q.se] : [q.over, q.overSe]; return m > 2 * s ? 1 : m < -2 * s ? -1 : 0; };
   function buildScatter() {
   W = Math.max(300, $("scatter").clientWidth);
   $("scatter").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Win rate against average result for 105 option trades. The numbers are in the table below.">
     ${[.2, .1, 0, -.1, -.2, -.3, -.4, -.5].map((v) => `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--${v ? "line" : "axis"})" ${v ? "" : 'stroke-width="1.6"'}/><text x="${L - 9}" y="${Y(v) + 4}" text-anchor="end">${(v > 0 ? "+" : "") + Math.round(v * 100)}%</text>`).join("")}
-    ${[0, .25, .5, .75, 1].map((v) => `<text x="${X(v)}" y="${H - 22}" text-anchor="${v === 1 ? "end" : "middle"}">${v * 100}%</text>`).join("")}<text x="${(W + L) / 2}" y="${H - 1}" text-anchor="middle">Winning trades</text>
+    ${[0, .25, .5, .75, 1].map((v) => `<text x="${X(v)}" y="${H - 22}" text-anchor="${v === 1 ? "end" : "middle"}">${v * 100}%</text>`).join("")}<text x="${(W + L) / 2}" y="${H - 1}" text-anchor="middle">Winning trades</text><text x="${L}" y="11" id="y-name">Average result</text>
     ${D.map((d, i) => `<g class="dot" data-i="${i}"><circle r="15" fill="transparent"/><circle class="v" r="${W < 520 ? 5 : 6.5}" stroke-width="1.8"/></g>`).join("")}</svg>`;
   dots = [...document.querySelectorAll(".dot")];
-  dots.forEach((g, i) => { const d = D[i]; g.onpointermove = g.onclick = (e) => showTip(e, `<b>${d.name}, ${d.delta} delta, ${d.days} days</b>${d.n.toLocaleString("en-US")} trades, ${pct(d.win)} won<br>Average ${spct(d.mean)} ±${pct(d.se, 1)}<br>Against the fund ${spct(d.over)} ±${pct(d.overSe, 1)}`); g.onpointerleave = hideTip; });
+  dots.forEach((g, i) => { const d = D[i]; g.onpointermove = g.onclick = (e) => { const q = at(d); showTip(e, `<b>${d.name}, ${d.delta} delta, ${d.days} days</b>${d.n.toLocaleString("en-US")} trades, ${pct(q.win)} won<br>Average ${spct(q.mean)} ±${pct(q.se, 1)}<br>Against the fund ${spct(q.over)} ±${pct(q.overSe, 1)}<br>Held ${Math.round(q.held)} days on average${q.rule ? "<br>Best exit: " + q.rule : ""}`); }; g.onpointerleave = hideTip; });
   drawResearch();
   }
   function drawResearch() {
     const c = { 1: 0, 0: 0, "-1": 0 };
     dots.forEach((g, i) => { const d = D[i], on = !view.days || d.days === view.days, v = verdict(d); if (on) c[v]++;
-      g.style.transform = `translate(${X(d.win)}px, ${Y(view.mode === "raw" ? d.mean : d.over)}px)`; g.style.opacity = on ? 1 : .07; g.style.pointerEvents = on ? "" : "none";
+      g.style.transform = `translate(${X(at(d).win)}px, ${Y(view.mode === "raw" ? at(d).mean : at(d).over)}px)`; g.style.opacity = on ? 1 : .07; g.style.pointerEvents = on ? "" : "none";
       const k = g.lastElementChild, col = v > 0 ? "var(--gain)" : v < 0 ? "var(--loss)" : "var(--text-3)"; k.style.fill = v ? col : "var(--panel)"; k.style.stroke = v ? "var(--panel)" : col; });
     const w = view.mode === "raw" ? ["clearly made money", "no clear result", "clearly lost money"] : ["clearly beat the fund", "no clear difference", "clearly did worse"];
     $("tally").innerHTML = `<span><i style="background:var(--gain)"></i><b>${c[1]}</b>${w[0]}</span><span><i style="border:2px solid var(--text-3)"></i><b>${c[0]}</b>${w[1]}</span><span><i style="background:var(--loss)"></i><b>${c[-1]}</b>${w[2]}</span>`;
+    $("y-name").textContent = view.mode === "raw" ? "Average result" : "Average result minus the fund's";
+    $("finding").textContent = EXITS[view.exit][1];
   }
   radios($("mode"), (b) => { view.mode = b.dataset.mode; drawResearch(); }); radios($("expiry"), (b) => { view.days = +b.dataset.d; drawResearch(); });
-  $("research-table").innerHTML = "<thead><tr>" + ["Trade", "Delta", "Days", "Trades", "Won", "Average", "Against the fund"].map((x) => `<th scope="col">${x}</th>`).join("") + "</tr></thead><tbody>" + D.map((d) => `<tr><td>${d.name}</td><td>${d.delta}</td><td>${d.days}</td><td>${d.n.toLocaleString("en-US")}</td><td>${pct(d.win)}</td><td>${spct(d.mean)} ±${pct(d.se, 1)}</td><td>${spct(d.over)} ±${pct(d.overSe, 1)}</td></tr>`).join("") + "</tbody>";
+  function drawNumbers() {
+    $("research-table").innerHTML = "<thead><tr>" + ["Trade", "Delta", "Days", "Trades", "Held", "Won", "Average", "Against the fund"].map((x) => `<th scope="col">${x}</th>`).join("") + "</tr></thead><tbody>" + D.map((d) => { const q = at(d); return `<tr><td>${d.name}</td><td>${d.delta}</td><td>${d.days}</td><td>${d.n.toLocaleString("en-US")}</td><td>${Math.round(q.held)}</td><td>${pct(q.win)}</td><td>${spct(q.mean)} ±${pct(q.se, 1)}</td><td>${spct(q.over)} ±${pct(q.overSe, 1)}</td></tr>`; }).join("") + "</tbody>";
+  }
+  radios($("exit"), (b) => { view.exit = +b.dataset.x; drawResearch(); drawNumbers(); }); drawNumbers();
 
   // ---------- video chapters ----------
-  const film = $("film"), CH = [["Screener", 6.1], ["Black–Scholes", 13.6], ["The Greeks", 22.2], ["SVI surface", 29.4], ["Monte Carlo", 37.6], ["Exit rules, CVaR", 42.5], ["Backtest", 52.5], ["Tests", 60.1]];
+  const film = $("film"), CH = [["Screener", 6.1], ["Black–Scholes", 13.6], ["The Greeks", 22.2], ["SVI surface", 29.4], ["Monte Carlo", 37.6], ["Exit rules, CVaR", 42.5], ["Backtest", 52.5], ["Tests", 64.05]];
   $("chapters").innerHTML = CH.map(([n, t]) => `<li><button type="button" data-t="${t}">${n}<span>${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}</span></button></li>`).join("");
   $("chapters").onclick = (e) => { const b = e.target.closest("button"); if (b) { film.currentTime = +b.dataset.t; film.play().catch(() => {}); } };
   film.ontimeupdate = () => { let k = -1; CH.forEach(([, t], i) => { if (film.currentTime >= t - .05) k = i; }); [...$("chapters").querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-current", i === k)); };

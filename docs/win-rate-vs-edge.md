@@ -31,4 +31,12 @@ It has to come from odds that **differ** from the market's:
 
 Obelisk keeps the two sets of odds separate and shows both. If they don't disagree by more than the trading costs, it doesn't claim an edge.
 
+## Taking profits early
+
+Closing at 50% profit makes the win rate higher still. It cannot create an edge by itself, because at the market's odds an open trade is always worth its price: selling it swaps one fair value for another and pays the bid-ask spread again. In [18 years of prices](tested-rules.md#third-pass-early-exits-on-every-published-trade) a 50% target raised the win rate of all 105 trades tested and lowered the average of every one that made money.
+
+A target still has uses. It frees money sooner and makes results steadier. That is a choice about risk, and it belongs to the trader.
+
+## When the forecast is wrong
+
 A forecast can still be wrong. The backtester is there to compare the app's predictions with what actually happened.

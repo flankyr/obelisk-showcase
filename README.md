@@ -4,13 +4,13 @@
 
 <p>
 <a href="https://flankyr.github.io/obelisk-showcase/"><img src="images/button-demo.svg" alt="Open the interactive demo" height="52"></a>&nbsp;
-<a href="https://flankyr.github.io/obelisk-showcase/#video"><picture><source media="(prefers-color-scheme: dark)" srcset="images/button-video-dark.svg"><img src="images/button-video-light.svg" alt="Watch the video, 71 seconds" height="52"></picture></a>
+<a href="https://flankyr.github.io/obelisk-showcase/#video"><picture><source media="(prefers-color-scheme: dark)" srcset="images/button-video-dark.svg"><img src="images/button-video-light.svg" alt="Watch the video, 75 seconds" height="52"></picture></a>
 </p>
 
 This is the demo page, recorded. The real one runs in your browser: drag the strikes, set your own volatility forecast, and test exit rules on 4,000 simulated paths. It uses model prices, not market data.
 
 <table>
-<tr><td>Current version</td><td>2.11.1</td></tr>
+<tr><td>Current version</td><td>2.12.0</td></tr>
 <tr><td>Platform</td><td>Windows 10 and 11, 64-bit</td></tr>
 <tr><td>Built with</td><td>Python, Node.js, React, TypeScript, Electron</td></tr>
 <tr><td>Availability</td><td>Private testing. No public download yet, pending market data licensing.</td></tr>
@@ -29,7 +29,7 @@ At the odds the market is pricing, every trade is worth exactly what it costs, b
 |---|---|
 | Screener | Prices up to six expiries across 17 strategies and ranks them by theoretical edge, tail risk, time decay and liquidity |
 | Analyzer | Payoff, Greeks, breakevens, theoretical value, edge range and transaction cost, with editable strikes |
-| Backtest record | Average result, win rate and worst losses of the closest tested trade, 2008 to 2025 |
+| Backtest record | How the closest tested trade did from 2008 to 2025: held to expiry, closed at 50% profit, or closed at a target or stop |
 | Simulation | 20,000 price paths per trade; compares profit targets, stops and time exits with holding to expiry |
 | Volatility | Fitted volatility curves, term structure, and implied against realized volatility |
 | Backtester | Replays archived option chains one day at a time, using only data available on each date |
@@ -57,13 +57,32 @@ At the odds the market is pricing, every trade is worth exactly what it costs, b
 
 ## Research
 
-About 67,000 trading rules were tested on historical option prices, after the bid-ask spread and commissions. **None beat the market.**
+105 kinds of trade, entered every week on SPY, QQQ and IWM from 2008 to 2025 at real bid and ask prices, and closed five ways.
 
-<a href="https://flankyr.github.io/obelisk-showcase/#research"><picture><source media="(prefers-color-scheme: dark)" srcset="images/research-dark.webp"><img src="images/research-light.webp" alt="Win rate against average result for 105 trades. 42 clearly made money after costs. None clearly beat holding the fund at the same exposure."></picture></a>
+<a href="https://flankyr.github.io/obelisk-showcase/#research"><picture><source media="(prefers-color-scheme: dark)" srcset="images/research-dark.webp"><img src="images/research-light.webp" alt="Win rate against average result for 105 trades. Closing at 50% profit moves every trade to a higher win rate. Compared with the fund, none clearly did better."></picture></a>
 
-*105 trades entered weekly on SPY, QQQ and IWM, 2008 to 2025. 42 clearly made money, including all 25 cash-secured puts and covered calls. Compared with holding the fund at the same exposure, none clearly did better and eight clearly did worse.*
+| | Clearly made money | Clearly beat holding the fund |
+|---|---|---|
+| Held to expiry | 42 of 105 | None |
+| Closed at 50% profit | 36 | None |
+| 50% profit or a stop | 27 | None |
+| Best exit for each trade, in hindsight | 44 | None |
 
-The app uses these results directly: each trade shows its record, and trade types that lost money rank lower on the funds tested. [Method and full results](docs/tested-rules.md)
+- **Why start with expiry?** It needs no judgment and pays the bid-ask spread once. Theta is already in the result.
+- **Does selling early avoid theta?** Partly. 36 of the 43 trades that lost when held lost less with a 50% profit target. None became profitable, because the same exit also sells the few large winners.
+- **Is a profit target useful?** It won more often in all 105 trades. On profitable trades where the option is sold, it earned about the same per day held and freed the money sooner.
+- **What about a trader's judgment?** The Simulation, Sandbox and backtest record all show results with exits. The app gives the odds, and the trader decides when to close.
+
+More than 67,000 rules were tested in all. None beat holding the fund by more than chance would explain. [Method and full results](docs/tested-rules.md)
+
+## Design decisions
+
+| Problem | Decision |
+|---|---|
+| Free option quotes contain impossible prices | Every quote is checked against no-arbitrage bounds first. On the SPY screen shown here, 197 of 1,237 were removed. |
+| The GARCH forecast looked useful but was less accurate than implied volatility alone | It was measured out of sample and cut to 30% of the forecast. The edge is shown as a range, and no trade is recommended when that range includes zero. |
+| A high win rate looks like an edge | Every trade is priced at two sets of odds, and backtests are compared with holding the fund at the same exposure. |
+| Starting Python and SciPy for each price was slow | One engine process stays running. Long jobs run separately, so they cannot block a price. |
 
 ## Architecture
 
@@ -82,6 +101,10 @@ More than 1,500 engine tests and 200 API tests run on every change. They include
 The installer is built on GitHub, then installed, used and removed on a separate clean Windows machine.
 
 ## Release notes
+
+### 2.12.0
+- Backtest record shows early exits beside holding to expiry
+- All 105 published trades run again with up to ten exits each
 
 ### 2.11.1
 - Volatility and payoff charts scaled to the prices that matter

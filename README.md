@@ -9,13 +9,13 @@
 
 This is the demo page, recorded. The real one runs in your browser: drag the strikes, set your own volatility forecast, and test exit rules on 4,000 simulated paths. It uses model prices, not market data.
 
-| | |
-|---|---|
-| Current version | 2.11.1 |
-| Platform | Windows 10 and 11, 64-bit |
-| Built with | Python, Node.js, React, TypeScript, Electron |
-| Availability | Private testing. No public download yet, pending market data licensing. |
-| Source | Private. This repository holds the demo page, documentation and images. |
+<table>
+<tr><td>Current version</td><td>2.11.1</td></tr>
+<tr><td>Platform</td><td>Windows 10 and 11, 64-bit</td></tr>
+<tr><td>Built with</td><td>Python, Node.js, React, TypeScript, Electron</td></tr>
+<tr><td>Availability</td><td>Private testing. No public download yet, pending market data licensing.</td></tr>
+<tr><td>Source</td><td>Private. This repository holds the demo page, documentation and images.</td></tr>
+</table>
 
 ## How the engine works
 

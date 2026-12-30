@@ -1,0 +1,131 @@
+# Tested trading rules
+
+What published option strategies and Obelisk's own signal did on 18 years of real option prices.
+December 2026. [Interactive version](https://flankyr.github.io/obelisk-showcase/#research).
+
+## Result
+
+- **None of 360 rules earned more than the market risk it carried.** Nor did any of the 66,420 rules in the second round,
+  or the 25 single-stock tests.
+- 21 rules made money after costs in both 2008-2016 and 2017-2025, by two standard errors or more. All sell puts, put spreads or
+  covered calls. They did about as well as holding the fund at the same exposure.
+- Buying straddles and strangles lost money, including when the app called options cheap.
+
+## Method
+
+- End-of-day bid and ask quotes for SPY, QQQ and IWM, 2008 to 2025 (QQQ from 2011). Implied
+  volatilities and deltas were recomputed from the quotes; at-the-money volatility tracks VIX with
+  a correlation of 0.99.
+- One entry a week, held to expiry. Bought at the ask, sold at the bid, $0.65 a contract.
+- 10 trade types, 6 expiries (7 to 90 days) and 6 entry filters: 360 rules, fixed in advance.
+- A rule had to pass on SPY 2008-2016 to be judged on all three funds in 2017-2025.
+- The strict test removes the starting stock exposure, to see what the option itself paid.
+
+Data: [options-dataset-hist](https://github.com/anahatsingh-ui/options-dataset-hist) (MIT) for the funds and DoltHub for single
+stocks.
+
+Limits: closing quotes only, no dividends or early assignment, three index funds, and results
+from the same weeks overlap. Standard errors allow for the overlap.
+
+## Published ideas tested
+
+| Idea | Source | Result here |
+|---|---|---|
+| Sell index volatility | AQR, "Understanding the Volatility Risk Premium"; Cboe PUT, BXM, CNDR and BFLY indexes | Puts and covered calls paid like the fund. Iron condors made about 1% of risk to 2025 and nothing since 2017 |
+| Buy when past volatility is above implied, sell when below | Goyal and Saretto (2009), on single stocks | No effect on these funds |
+| Trade the volatility term structure | Vasquez (2017), Johnson (2017) | Nothing beyond stock exposure |
+| Sell when IV rank is high | Common trading advice | No improvement |
+| Only trade above the 200-day average | Common trend filter | No improvement |
+| Close at half the credit or 21 days | Common trading advice | Lower average result per trade in every case, smaller worst losses |
+
+This agrees with recent work. Dew-Becker and Giglio (2025) find index option returns
+indistinguishable from fair over the past 15 years. O'Donovan and Yu (2025) find 17 of 24 option
+strategies profitable before trading costs and none after. Goyal and Saretto's and Vasquez's results
+rank many stocks against each other, which needs single-stock data that is not free.
+
+## Days to expiry
+
+Held to expiry, all weeks, all three funds. Average result as a share of the maximum loss.
+
+| Trade | 14 days | 30 | 45 | 60 | 90 |
+|---|---|---|---|---|---|
+| Put spread, 16/5 delta | +0.8% | **+2.8%** | +2.6% | +3.1% | +3.6% |
+| Put spread, 30/10 delta | +1.8% | +4.4% | +4.6% | +5.5% | +7.3% |
+| Iron condor, 16/5 delta | -0.7% | +0.9% | +0.9% | +1.4% | +1.6% |
+| Long straddle | -6.0% | -7.9% | -7.5% | -9.6% | -10.2% |
+
+14 days was worst for sellers: the credit is smaller against the bid-ask spread. From 30 days on, the
+differences per unit of risk are within noise; 30 was best for the 16/5 put spread.
+
+## What the app does with this
+
+- **Forecast.** 70% implied volatility, 30% GARCH. GARCH's gap to implied volatility had no
+  predictive value (slope -0.02, 95% interval -0.19 to +0.15; 1 would be useful). Loss (QLIKE, lower
+  is better): implied alone 0.264, the mix 0.269, GARCH alone 0.314. Theoretical edges shrink.
+- **No verdict from that gap.** Buying 30-day strangles when GARCH stood 10% above implied volatility
+  lost 20% of the premium on average. The Screener now looks at both sides.
+- **Backtest record** in the Analyzer for the closest tested trade, on these three funds only.
+- **Ranking.** Trade types that lost at every delta tested score half on these funds: long straddles
+  and strangles, and bearish trades unless the view is bearish. Historical backtests in the Research
+  tab ignore this, since it would be hindsight.
+- **Sandbox rule.** Sell a 16/5-delta put spread about 30 days out, weekly, and hold to expiry. It won
+  93% of the time and averaged +2.8% of the amount at risk (standard error 0.8%), and has lost all of
+  it. It is the limited-loss trade that passed in both halves without a filter. Over the fund at the
+  same exposure it made +0.8% (standard error 0.6%), which is not distinguishable from zero.
+
+## Second round: early exits, 1 day to 18 months, two-factor filters
+
+Rules fixed in advance. 16 trade types, 11 expiries, up to 10 exits and
+45 filters: 66,420 rules, checked at each daily close.
+
+**Selling before expiry.** Options do rally on the way. An at-the-money 30-day call was up 25% or more at some
+close in 72% of trades, and 43% of those finished below that. But the ones that kept going pay for the rest.
+
+| 30-day trade, average result | Hold | Sell at +25% | +50% | +100% | Stop at -50% |
+|---|---|---|---|---|---|
+| Buy a call, 50 delta | +15.3% | +6.7% | +9.4% | +12.4% | +8.4% |
+| Buy a straddle | -7.9% | -4.6% | -5.2% | -6.5% | -8.5% |
+| Sell a put spread, 30/10 delta | +4.4% | +1.7% | +2.3% | +3.1% | n/a |
+
+For trades that are sold, the targets are shares of the credit. Early exits helped mainly on trades that lose
+anyway, by cutting time in them.
+
+**Expiry.** One-day trades lost or broke even in every type. Same-day (0DTE) trades need intraday quotes, which
+are not freely available for long enough. LEAPS calls gained the most (+74% on average for one year) because the
+market rose; after allowing for that, nothing was left. Put spreads of a year or more won 98-99% of the time, but
+the data has almost no entries before the 2008 crash. Since 1928 the S&P 500 fell far enough to reach those
+strikes in about 7.5% of periods, against a break-even near 9%, so the real margin is thin.
+
+**Two factors.** One group passed: buy calls when price is below its 20- or 50-day average and implied
+volatility is above its one-year median, then sell at +25%. It averaged +18% a trade (30 days, 50 delta) and won 81%.
+It is not an option edge:
+
+- Holding the fund at the same exposure over the same days made +24.5%, more than the +18.3% from the calls.
+- On QQQ prices from 2026, which no earlier test had used, it lost 9% a trade.
+- Over all rules, shuffled signals produced as many passes. Within calls alone they did not.
+- The signal itself points the right way for the index since 2001, but not by a significant amount (t 1.1).
+
+## Third round: single stocks
+
+Plan fixed in advance. Each month from February 2019 to November 2026, the 500 most
+traded shares: 46,756 stock-months, 1,350 stocks, DoltHub end-of-day quotes. Six published signals and their average
+rank, trades over earnings, share momentum, and two-factor versions with a moving average: 25 tests.
+
+**None passed.** Average result as a share of the most each trade can lose:
+
+| About 30 days, held to expiry | Full spread | Half the spread | No costs |
+|---|---|---|---|
+| Buy straddles on every stock | -6.3% | -2.7% | +1.8% |
+| Buy straddles, best tenth by average rank | -3.7% | +0.2% | +5.3% |
+| Sell iron butterflies on every stock | -12.2% | -8.2% | -2.9% |
+| Sell put spreads on every stock | -4.8% | -2.0% | +1.4% |
+| Sell put spreads, best tenth by share momentum | -2.0% | +0.2% | +3.3% |
+
+- The bid-ask spread was 11% of the straddle's price for the typical stock, larger than any signal's effect.
+- Even without costs, no trade with a positive average was statistically distinguishable from zero (highest t 1.5).
+- Longer-dated against near implied volatility was the only signal that sorted stocks the way its paper reports
+  (top against bottom fifth of straddles before costs, t 2.4). It lost after costs.
+- February 2020 alone made +437% for straddle buyers. Without it they lost before costs too.
+
+**Cheapest stocks to trade.** An exploratory check of 330 further rules on the 100 most traded shares and on quotes
+tighter than 5%. The ten best of 2019-2022 averaged +0.3% in 2023-2026 after full costs. None reached t 3.

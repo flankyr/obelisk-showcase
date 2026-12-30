@@ -10,6 +10,8 @@ December 2026. [Interactive version](https://flankyr.github.io/obelisk-showcase/
 - 21 rules made money after costs in both 2008-2016 and 2017-2025, by two standard errors or more. All sell puts, put spreads or
   covered calls. They did about as well as holding the fund at the same exposure.
 - Buying straddles and strangles lost money, including when the app called options cheap.
+- Taking profits early raised the win rate of all 105 published trades. It did not make one of them beat the fund.
+  [Why](#third-pass-early-exits-on-every-published-trade)
 
 ## Method
 
@@ -104,6 +106,54 @@ It is not an option edge:
 - On QQQ prices from 2026, which no earlier test had used, it lost 9% a trade.
 - Over all rules, shuffled signals produced as many passes. Within calls alone they did not.
 - The signal itself points the right way for the index since 2001, but not by a significant amount (t 1.1).
+
+## Third pass: early exits on every published trade
+
+Plan fixed in advance in `research/option-rules/PLAN3.md`. The first round held every trade to expiry, and the second
+tested exits on 16 trade types. This pass closes the same 105 trades early: same entries, strikes, sizes and costs, up
+to ten exits each. Covered calls are included for the first time. Exits are checked at each daily close and pay the
+bid-ask spread again.
+
+**Why expiry is the starting point.** It needs no judgment, it pays the spread once, and theta is already in the
+result: whoever buys the option pays it and whoever sells it collects it.
+
+| 105 trades | Clearly made money | Clearly lost | Clearly beat the fund | Clearly worse than the fund |
+|---|---|---|---|---|
+| Held to expiry | 42 | 34 | 0 | 8 |
+| Closed at 50% profit | 36 | 41 | 0 | 49 |
+| 50% profit or stop | 27 | 44 | 0 | 76 |
+| Closed at half the time | 32 | 45 | 0 | 48 |
+| Best exit for each trade, in hindsight | 44 | 39 | 0 | 34 |
+
+"Clearly" is more than two standard errors. The stop is half the price paid, or twice the credit received. Trades
+closed at a target or a stop also vary less, so small losses become clear ones more easily.
+
+**Does selling early avoid theta?** Partly. Of the 43 trades that lost when held, 36 lost less with a 50% target and 39
+with a target and a stop. None became profitable with either. Per 30 days held they lost the same with the 50% target as
+without it, 16% of the amount at risk: the saving comes from spending less time in a losing trade. The same exit also
+sells the few large winners that pay for the decay.
+
+**Do profit targets help?** They raise the win rate in all 105 trades and lower the average in all 62 that made money
+when held. Per day held, a 50% target earned about the same on profitable trades where the option is sold (1.10% of the
+risk per 30 days against 1.09%), so it is a reasonable choice for a seller who opens the next trade straight away.
+
+| 30-day trade, average result (winning trades) | Held | 50% profit | 50% profit or stop | Sold at its best close |
+|---|---|---|---|---|
+| Buy a call, 50 delta | +15.3% (47%) | +9.3% (64%) | +4.1% (51%) | +95.5% (86%) |
+| Buy a straddle | -7.9% (38%) | -5.3% (45%) | -5.9% (43%) | +42.5% (84%) |
+| Sell a put spread, 30/10 delta | +4.4% (84%) | +2.3% (91%) | +0.8% (83%) | +13.9% (97%) |
+| Covered call, 30 delta | +1.0% (70%) | +0.4% (92%) | +0.1% (77%) | +2.8% (95%) |
+
+**What if a trader does better than a rule?** The last column sells every trade at its best close, which nobody can do.
+It is the most that judgment could add. To break even on the trades that lost, a trader has to capture between 8% and
+36% of the gap between holding and that column (median 24%). No fixed rule here did.
+
+**A little hindsight.** For each trade, the exit that did best in 2008-2016 was used in 2017-2025. It was holding to
+expiry for 60 of the 105. For the other 45 the chosen exit did better than holding in 35, nearly all by losing less
+(-5.2% on average against -11.6%). None clearly beat the fund.
+
+Over all 930 combinations of trade and exit, 10 beat the fund by two standard errors. Chance alone would give about 21.
+A second way of measuring exposure gives the same answer.
 
 ## Third round: single stocks
 

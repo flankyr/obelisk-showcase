@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Obelisk: options pricing and simulation</title>
-<meta name="description" content="Price an option trade and simulate it in your browser, and explore a backtest of 105 trades on 18 years of option prices.">
+<meta name="description" content="Price an option trade and simulate it in your browser. Then see how 105 trades did on 18 years of option prices, held to expiry or closed early.">
 <meta property="og:title" content="Obelisk: options pricing and simulation">
 <meta property="og:description" content="Price an option trade and simulate it in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://flankyr.github.io/obelisk-showcase/">
 <meta property="og:image" content="https://flankyr.github.io/obelisk-showcase/assets/poster.jpg">
+<link rel="canonical" href="https://flankyr.github.io/obelisk-showcase/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Obelisk","applicationCategory":"FinanceApplication","operatingSystem":"Windows 10, Windows 11","description":"Options screening, pricing and Monte Carlo simulation.","url":"https://flankyr.github.io/obelisk-showcase/","author":{"@type":"Person","name":"Usmaan Aslam","url":"https://github.com/flankyr"}}</script>
 <meta name="theme-color" content="#161412">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +47,7 @@
         <label class="dial"><span>Implied volatility</span><output id="o-iv"></output><input type="range" id="iv" min="10" max="80" step="1"><small>What option prices assume</small></label>
         <label class="dial"><span>Your forecast</span><output id="o-fv"></output><input type="range" id="fv" min="10" max="80" step="1"><small>How much you think the stock will move</small></label>
         <button class="quiet" id="match" type="button">Match the market</button>
-        <p class="note">Example stock at $100. Model prices, not market data.</p>
+        <p class="note">Example stock at $100, 4% interest, no dividends. Model prices, not market data.</p>
       </div>
 
       <div class="panel board">
@@ -61,7 +64,7 @@
 
     <div class="panel sim">
       <div class="sim-head">
-        <div><h2>Simulation</h2><p class="note">4,000 price paths at your forecast volatility, checked at each daily close</p></div>
+        <div><h2>Simulation</h2><p class="note">4,000 price paths at your forecast volatility. Options stay priced at implied volatility, and exits are checked at each daily close</p></div>
         <label class="dial"><span id="l-target">Profit target</span><output id="o-target"></output><input type="range" id="target" min="0" max="200" step="25"></label>
         <label class="dial"><span id="l-stop">Stop loss</span><output id="o-stop"></output><input type="range" id="stop" min="0" max="200" step="25"></label>
         <button id="run" type="button">Run new paths</button>
@@ -80,40 +83,46 @@
   </section>
 
   <section id="research" class="research">
-    <h2>A trade that wins is not always a good trade</h2>
-    <p>Each point is one kind of trade, entered every week on SPY, QQQ and IWM from 2008 to 2025, at real bid and ask prices, and held to expiry. Then compare it with simply holding the fund at the same exposure.</p>
-    <div class="controls">
-      <div class="tabs" id="mode" role="radiogroup" aria-label="Measure">
+    <h2>105 trades, 18 years, five ways to close them</h2>
+    <p>Each point is one kind of trade, entered every week on SPY, QQQ and IWM from 2008 to 2025 at real bid and ask prices. Holding to expiry is the starting point because it needs no judgment and pays the bid-ask spread once. Pick another way to close and watch the points move.</p>
+    <div class="controls stack">
+      <div class="pick"><span id="l-exit">Closed at</span><div class="tabs" id="exit" role="radiogroup" aria-labelledby="l-exit"></div></div>
+      <div class="pick"><span id="l-mode">Result</span><div class="tabs small" id="mode" role="radiogroup" aria-labelledby="l-mode">
         <button type="button" role="radio" data-mode="raw" aria-checked="true">After costs</button>
         <button type="button" role="radio" data-mode="over" aria-checked="false">Compared with the fund</button>
-      </div>
-      <div class="tabs small" id="expiry" role="radiogroup" aria-label="Days to expiry"></div>
+      </div></div>
+      <div class="pick"><span id="l-expiry">Days to expiry</span><div class="tabs small" id="expiry" role="radiogroup" aria-labelledby="l-expiry"></div></div>
     </div>
     <div class="panel">
       <div class="tally" id="tally" aria-live="polite"></div>
+      <p class="finding" id="finding" aria-live="polite"></p>
       <div class="plot" id="scatter"></div>
-      <p class="note">Average result as a share of the most the trade can lose. "Clear" means more than two standard errors from zero.</p>
+      <p class="note">Average result as a share of the most the trade can lose. "Clearly" means more than two standard errors from zero. "The fund" is SPY, QQQ or IWM held at the same market exposure over the same days. Profit targets and stops are checked at each daily close.</p>
       <details><summary>Show the numbers</summary><div class="scroll tall"><table id="research-table"></table></div></details>
     </div>
-    <p>In all, about 67,000 rules were tested in three rounds, including early exits, moving-average filters and single stocks. None beat the market after costs, so Obelisk shows the record beside each trade and does not promise a winning one. <a href="https://github.com/flankyr/obelisk-showcase/blob/main/docs/tested-rules.md">Method and full results</a></p>
+    <dl class="points">
+      <div><dt>Theta</dt><dd>Selling early does limit time decay. Of the 43 trades that lost when held, 36 lost less with a 50% profit target. None became profitable, because the same exit also sells the few large winners that pay for the decay.</dd></div>
+      <div><dt>Profit targets</dt><dd>A 50% target won more often in all 105 trades. On profitable trades where the option is sold, it earned about as much per day held as waiting (1.10% against 1.09% of the risk every 30 days) and freed the money sooner.</dd></div>
+      <div><dt>Your judgment</dt><dd>A 30-day straddle lost 8% on average when held. Sold at its best close every time, it would have made 42%. A trader has to capture about a sixth of that gap to break even. No fixed rule tested did, so Obelisk gives the odds and leaves the exit to you.</dd></div>
+    </dl>
+    <p>In all, more than 67,000 rules were tested, including moving-average filters and single stocks. None beat holding the fund by more than chance would explain. Obelisk shows this record beside each trade. <a href="https://github.com/flankyr/obelisk-showcase/blob/main/docs/tested-rules.md">Method and full results</a></p>
   </section>
 
   <section id="video" class="walk">
-    <h2>The engine in 71 seconds</h2>
+    <h2>The engine in 75 seconds</h2>
     <div class="walk-body">
       <video id="film" controls playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Walkthrough of Obelisk: screener, Black–Scholes model, the Greeks, volatility surface, Monte Carlo simulation, exit rules and backtest. On-screen captions, no sound"><source src="assets/walkthrough.mp4" type="video/mp4"></video>
       <ol id="chapters"></ol>
     </div>
-    <p class="note">No sound. SPY closing quotes for December 28, 2026.</p>
   </section>
 
   <section class="built">
     <h2>How it is built</h2>
     <dl>
-      <div><dt>Engine</dt><dd>Python, NumPy and SciPy. Black–Scholes and American option pricing, SVI volatility curves, a GARCH(1,1) forecast, and 20,000-path Monte Carlo simulation.</dd></div>
+      <div><dt>Engine</dt><dd>Python, NumPy and SciPy. Black–Scholes–Merton pricing, SVI volatility curves, a GARCH(1,1) forecast, and 20,000-path Monte Carlo simulation.</dd></div>
       <div><dt>App</dt><dd>React and TypeScript in Electron, with a Node API that listens only on the user's own computer. There is no Obelisk server.</dd></div>
-      <div><dt>Checks</dt><dd>1,500 engine tests and 199 API tests on every change. GitHub builds the installer, installs it on a clean Windows machine and uses it before it is accepted.</dd></div>
-      <div><dt>Availability</dt><dd>Version 2.11.0, in private testing. No public download yet, pending market data licensing.</dd></div>
+      <div><dt>Checks</dt><dd>More than 1,500 engine tests and 200 API tests on every change. GitHub builds the installer, installs it on a clean Windows machine and uses it before it is accepted.</dd></div>
+      <div><dt>Availability</dt><dd>Version 2.12.0, in private testing. No public download yet, pending market data licensing.</dd></div>
     </dl>
   </section>
 </main>
@@ -121,6 +130,7 @@
 <footer>
   <p>Built by <a href="https://github.com/flankyr">Usmaan Aslam</a>, Computer Engineering, University of Toronto. Developed with AI assistance.</p>
   <p>© 2026 Usmaan Aslam. Obelisk is an analysis tool and does not provide investment advice. Options involve substantial risk.</p>
+  <p>This page has no analytics, cookies or ads. Your theme choice is saved in your browser.</p>
 </footer>
 <div id="tip" role="status" hidden></div>
 <script src="engine.js"></script>

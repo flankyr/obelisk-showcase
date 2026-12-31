@@ -1,5 +1,7 @@
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset="images/header-dark.svg"><img src="images/header-light.svg" alt="Obelisk. Options screening, pricing and simulation for Windows"></picture></h1>
 
+Obelisk is a desktop app that prices, ranks and simulates option trades. It is a personal project by [Usmaan Aslam](https://github.com/flankyr), a Computer Engineering student at the University of Toronto: a Python pricing engine, a Node API, a React interface, a backtest on 18 years of option prices, and a Windows installer that is built and tested automatically.
+
 <a href="https://flankyr.github.io/obelisk-showcase/"><picture><source media="(prefers-color-scheme: dark)" srcset="images/demo-dark.webp"><img src="images/demo-light.webp" alt="The interactive demo: dragging the strikes of an iron condor, changing the volatility forecast, then simulating 4,000 price paths"></picture></a>
 
 <p>
@@ -7,7 +9,7 @@
 <a href="https://flankyr.github.io/obelisk-showcase/#video"><picture><source media="(prefers-color-scheme: dark)" srcset="images/button-video-dark.svg"><img src="images/button-video-light.svg" alt="Watch the video, 1 minute 58 seconds" height="52"></picture></a>
 </p>
 
-This is the demo page, recorded. The real one runs in your browser: drag the strikes, set your own volatility forecast, and test exit rules on 4,000 simulated paths. It uses model prices, not market data.
+The recording above is the [demo page](https://flankyr.github.io/obelisk-showcase/), which runs in your browser. Drag the strikes, set your own volatility forecast, and test exit rules on 4,000 simulated paths. It uses model prices, not market data.
 
 <table>
 <tr><td>Current version</td><td>2.12.1</td></tr>
@@ -15,6 +17,7 @@ This is the demo page, recorded. The real one runs in your browser: drag the str
 <tr><td>Built with</td><td>Python, Node.js, React, TypeScript, Electron</td></tr>
 <tr><td>Availability</td><td>Private testing. No public download yet, pending market data licensing.</td></tr>
 <tr><td>Source</td><td>Private. This repository holds the demo page, documentation and images.</td></tr>
+<tr><td>Release notes</td><td><a href="CHANGELOG.md">CHANGELOG.md</a></td></tr>
 </table>
 
 ## How the engine works
@@ -42,7 +45,7 @@ At the odds the market is pricing, every trade is worth exactly what it costs, b
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/simulation-dark.webp"><img src="images/simulation-light.webp" alt="Simulation: price paths, profit and loss at exit, and exit rules compared with holding to expiry"></picture>
 
-*Monte Carlo simulation of the same trade. The exit rules win more often, 46% against 28%, and expected profit falls from $55 to $14.*
+*Monte Carlo simulation of the same trade. The exit rules win more often, 46% against 28%, and expected profit falls from $45 to $11.*
 
 <table>
 <tr>
@@ -57,7 +60,7 @@ At the odds the market is pricing, every trade is worth exactly what it costs, b
 
 ## Research
 
-105 kinds of trade, entered every week on SPY, QQQ and IWM from 2008 to 2025 at real bid and ask prices, and closed five ways.
+105 kinds of trade, entered every week on SPY, QQQ and IWM from 2008 to 2025 (QQQ from 2011) at real bid and ask prices, and closed five ways.
 
 <a href="https://flankyr.github.io/obelisk-showcase/#research"><picture><source media="(prefers-color-scheme: dark)" srcset="images/research-dark.webp"><img src="images/research-light.webp" alt="Win rate against average result for 105 trades. Closing at 50% profit moves every trade to a higher win rate. Compared with the fund, none clearly did better."></picture></a>
 
@@ -73,14 +76,14 @@ At the odds the market is pricing, every trade is worth exactly what it costs, b
 - **Is a profit target useful?** It won more often in all 105 trades. On profitable trades where the option is sold, it earned about the same per day held and freed the money sooner.
 - **What about a trader's judgment?** The Simulation, Sandbox and backtest record all show results with exits. The app gives the odds, and the trader decides when to close.
 
-More than 67,000 rules were tested in all. None beat holding the fund by more than chance would explain. [Method and full results](docs/tested-rules.md)
+More than 68,000 rules were tested in all, and none proved a dependable advantage over holding the fund. One rule that hedges its stock exposure every day came close; it was picked after seeing the results, so it needs new data before it counts. [Method and full results](docs/tested-rules.md)
 
 ## Design decisions
 
 | Problem | Decision |
 |---|---|
 | Free option quotes contain impossible prices | Every quote is checked against no-arbitrage bounds first. On the SPY screen shown here, 197 of 1,237 were removed. |
-| The GARCH forecast looked useful but was less accurate than implied volatility alone | It was measured out of sample and cut to 30% of the forecast. The edge is shown as a range, and no position size is suggested when that range includes zero. |
+| The GARCH forecast was less accurate than implied volatility alone | It was measured out of sample and cut to 30% of the forecast. The mix is still no more accurate than implied volatility, so the edge is shown as a range, and no position size is suggested when that range includes zero. |
 | A high win rate looks like an edge | Every trade is priced at two sets of odds, and backtests are compared with holding the fund at the same exposure. |
 | Starting Python and SciPy for each price was slow | One engine process stays running. Long jobs run separately, so they cannot block a price. |
 
@@ -94,62 +97,11 @@ All data is stored on the user's computer. There is no Obelisk server. Provider 
 
 More than 1,500 engine tests and 200 API tests run on every change. They include:
 
-- expected value of zero at market odds for every strategy
+- expected value of zero at market odds, before costs, for every strategy with one expiry
 - simulated touch probabilities against the closed-form solution
 - no exit rule changes expected value at market odds, before costs
 
 The installer is built on GitHub, then installed, used and removed on a separate clean Windows machine.
-
-## Release notes
-
-### 2.12.1
-- New logo in the app, on the taskbar and on the desktop
-- Taskbar icon base no longer too wide
-
-### 2.12.0
-- Backtest record shows early exits beside holding to expiry
-- All 105 published trades run again with up to ten exits each
-
-### 2.11.1
-- Volatility and payoff charts scaled to the prices that matter
-- Days to expiry shown from the last close when prices are from then
-- Screener lists always include the best trades of every strategy. Covered calls and cash-secured puts could be pushed off by spreads
-- Exit rules on covered calls are measured against the option premium, not the cost of the shares
-- New app icon
-
-### 2.11.0
-- Backtest record in the Analyzer, from SPY, QQQ and IWM option prices, 2008 to 2025
-- Backtested rule as a source for suggested Sandbox trades
-- Volatility forecast changed to 70% implied volatility and 30% GARCH, which had a lower out-of-sample error than GARCH alone
-
-### 2.10.0
-- Suggested Sandbox trades, with a record of predicted against actual results
-
-### 2.9.0
-- Theoretical edge shown as a range, from forecast errors measured on 483 stocks and the S&P 500
-- Volatility fitting about seven times faster
-
-<details>
-<summary>Earlier releases</summary>
-
-### 2.8.1
-- Volatility forecast changed from HAR to GARCH(1,1) after out-of-sample testing on SPY and GOOGL
-- Trades with no theoretical edge are penalized in the ranking
-- Analyzer reports implied volatility across all strikes
-
-### 2.8.0
-- Monte Carlo simulation with exit rules
-
-### 2.7.0
-- Windows installer, built and tested in CI on a clean machine
-- Electron 34 to 45
-
-### 2.6
-- Theoretical value and theoretical edge replace expected value
-- Calendar spreads valued at the near expiry
-- Sandbox trades settle at the closing price on expiry day
-
-</details>
 
 ## Status
 
@@ -161,4 +113,4 @@ Maintained. The planned features are complete, and further work is limited to fi
 
 ## Legal
 
-© 2026 Usmaan Aslam. All rights reserved. Obelisk is an analysis tool and does not provide investment advice. Options involve substantial risk. Market data is delayed and may be inaccurate. Obelisk is not affiliated with its data providers.
+© 2026 Usmaan Aslam. [All rights reserved](LICENSE). Obelisk is an analysis tool and does not provide investment advice. Options involve substantial risk. Market data is delayed and may be inaccurate. Obelisk is not affiliated with its data providers.

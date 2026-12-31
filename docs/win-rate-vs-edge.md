@@ -12,7 +12,7 @@ This iron condor is on a fund trading at $500, with 45 days left and a typical l
 | Expected value before costs, using the market's odds | **$0** |
 | Expected value after trading costs | **about −$12** |
 
-It wins three times out of four and still loses money on average.
+At the market's odds it wins three times out of four and still loses money on average.
 
 ## Why it comes out at zero
 
@@ -33,7 +33,7 @@ Obelisk keeps the two sets of odds separate and shows both. If they don't disagr
 
 ## Taking profits early
 
-Closing at 50% profit makes the win rate higher still. It cannot create an edge by itself, because at the market's odds an open trade is always worth its price: selling it swaps one fair value for another and pays the bid-ask spread again. In [18 years of prices](tested-rules.md#third-pass-early-exits-on-every-published-trade) a 50% target raised the win rate of all 105 trades tested and lowered the average of every one that made money.
+Closing at 50% profit makes the win rate higher still. It cannot create an edge by itself, because at the market's odds an open trade is always worth its price: selling it swaps one fair value for another and pays the bid-ask spread again. In [18 years of prices](tested-rules.md#early-exits-on-every-published-trade) a 50% target raised the win rate of all 105 trades tested and lowered the average of every one that made money.
 
 A target still has uses. It frees money sooner and makes results steadier. That is a choice about risk, and it belongs to the trader.
 

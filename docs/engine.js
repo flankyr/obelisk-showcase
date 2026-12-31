@@ -37,24 +37,26 @@
     const T = days / 365, mid = value(legs, S, T, iv) * SHARES;
     const options = legs.filter((l) => l.type !== "stock"), premium = value(options, S, T, iv) * SHARES;
     const cost = options.length * (COMMISSION + HALF_SPREAD * SHARES);
-    const entry = mid + cost; // what a held trade has to earn back; interest is ignored in the payoff chart
+    const entry = mid + cost; // what a held trade has to earn back; the payoff chart ignores interest
     const pnl = (x) => payoff(legs, x) * SHARES - entry;
     const ks = [...new Set(options.map((l) => l.K))].sort((a, b) => a - b);
     const slope = legs.reduce((a, l) => a + (l.type === "put" ? 0 : l.side), 0);
     const ends = [0, ...ks].map(pnl);
     const maxProfit = slope > 0 ? Infinity : Math.max(...ends), maxLoss = slope < 0 ? Infinity : -Math.min(...ends);
     // breakevens: the payoff is straight between strikes
-    const xs = [0, ...ks, ks[ks.length - 1] + S * 10], be = [];
-    for (let i = 1; i < xs.length; i++) {
-      const a = pnl(xs[i - 1]), b = pnl(xs[i]);
-      if (a * b < 0) be.push(xs[i - 1] + (xs[i] - xs[i - 1]) * a / (a - b));
-    }
+    const xs = [0, ...ks, ks[ks.length - 1] + S * 10];
+    const zeros = (f) => xs.slice(1).flatMap((x, i) => {
+      const a = f(xs[i]), b = f(x); return a * b < 0 ? [xs[i] + (x - xs[i]) * a / (a - b)] : [];
+    });
+    const be = zeros(pnl);
+    // the chance of profit counts interest on the entry cost, as the simulation does
+    const net = (x) => pnl(x) - entry * (Math.exp(RATE * T) - 1), netZeros = zeros(net);
     const below = (x, v) => cdf((Math.log(x / S) - (RATE - v * v / 2) * T) / (v * Math.sqrt(T)));
     const chance = (v) => {
-      const cuts = [0, ...be, Infinity]; let p = 0;
+      const cuts = [0, ...netZeros, Infinity]; let p = 0;
       for (let i = 1; i < cuts.length; i++) {
         const m = cuts[i] === Infinity ? Math.max(cuts[i - 1], ks[ks.length - 1]) + S : (cuts[i - 1] + cuts[i]) / 2;
-        if (pnl(m) > 0) p += (cuts[i] === Infinity ? 1 : below(cuts[i], v)) - (cuts[i - 1] === 0 ? 0 : below(cuts[i - 1], v));
+        if (net(m) > 0) p += (cuts[i] === Infinity ? 1 : below(cuts[i], v)) - (cuts[i - 1] === 0 ? 0 : below(cuts[i - 1], v));
       }
       return p;
     };

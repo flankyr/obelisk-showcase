@@ -4,13 +4,13 @@
 
 <p>
 <a href="https://flankyr.github.io/obelisk-showcase/"><img src="images/button-demo.svg" alt="Open the interactive demo" height="52"></a>&nbsp;
-<a href="https://flankyr.github.io/obelisk-showcase/#video"><picture><source media="(prefers-color-scheme: dark)" srcset="images/button-video-dark.svg"><img src="images/button-video-light.svg" alt="Watch the video, 75 seconds" height="52"></picture></a>
+<a href="https://flankyr.github.io/obelisk-showcase/#video"><picture><source media="(prefers-color-scheme: dark)" srcset="images/button-video-dark.svg"><img src="images/button-video-light.svg" alt="Watch the video, 1 minute 58 seconds" height="52"></picture></a>
 </p>
 
 This is the demo page, recorded. The real one runs in your browser: drag the strikes, set your own volatility forecast, and test exit rules on 4,000 simulated paths. It uses model prices, not market data.
 
 <table>
-<tr><td>Current version</td><td>2.12.0</td></tr>
+<tr><td>Current version</td><td>2.12.1</td></tr>
 <tr><td>Platform</td><td>Windows 10 and 11, 64-bit</td></tr>
 <tr><td>Built with</td><td>Python, Node.js, React, TypeScript, Electron</td></tr>
 <tr><td>Availability</td><td>Private testing. No public download yet, pending market data licensing.</td></tr>
@@ -101,6 +101,10 @@ More than 1,500 engine tests and 200 API tests run on every change. They include
 The installer is built on GitHub, then installed, used and removed on a separate clean Windows machine.
 
 ## Release notes
+
+### 2.12.1
+- New logo in the app, on the taskbar and on the desktop
+- Taskbar icon base no longer too wide
 
 ### 2.12.0
 - Backtest record shows early exits beside holding to expiry

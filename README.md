@@ -5,8 +5,9 @@ Obelisk is a desktop app that prices, ranks and simulates option trades. It is a
 <a href="https://flankyr.github.io/obelisk-showcase/"><picture><source media="(prefers-color-scheme: dark)" srcset="images/demo-dark.webp"><img src="images/demo-light.webp" alt="The interactive demo: dragging the strikes of an iron condor, changing the volatility forecast, then simulating 4,000 price paths"></picture></a>
 
 <p>
-<a href="https://flankyr.github.io/obelisk-showcase/"><img src="images/button-demo.svg" alt="Open the interactive demo" height="52"></a>&nbsp;
-<a href="https://flankyr.github.io/obelisk-showcase/#video"><picture><source media="(prefers-color-scheme: dark)" srcset="images/button-video-dark.svg"><img src="images/button-video-light.svg" alt="Watch the video, 1 minute 58 seconds" height="52"></picture></a>
+<a href="https://flankyr.github.io/obelisk-showcase/"><img src="images/button-demo.svg" alt="Open the interactive demo" height="44"></a>&nbsp;
+<a href="https://github.com/flankyr/obelisk-showcase/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="images/button-download-dark.svg"><img src="images/button-download-light.svg" alt="Download for Windows" height="44"></picture></a>&nbsp;
+<a href="https://flankyr.github.io/obelisk-showcase/#video"><picture><source media="(prefers-color-scheme: dark)" srcset="images/button-video-dark.svg"><img src="images/button-video-light.svg" alt="Watch the video, 1 minute 58 seconds" height="44"></picture></a>
 </p>
 
 The recording above is the [demo page](https://flankyr.github.io/obelisk-showcase/), which runs in your browser. Drag the strikes, set your own volatility forecast, and test exit rules on 4,000 simulated paths. It uses model prices, not market data.
@@ -15,10 +16,18 @@ The recording above is the [demo page](https://flankyr.github.io/obelisk-showcas
 <tr><td>Current version</td><td>2.12.2</td></tr>
 <tr><td>Platform</td><td>Windows 10 and 11, 64-bit</td></tr>
 <tr><td>Built with</td><td>Python, Node.js, React, TypeScript, Electron</td></tr>
-<tr><td>Availability</td><td>Private testing. No public download yet, pending market data licensing.</td></tr>
+<tr><td>Download</td><td><a href="https://github.com/flankyr/obelisk-showcase/releases/latest">Latest release</a>, free for personal use</td></tr>
 <tr><td>Source</td><td>Private. This repository holds the demo page, documentation and images.</td></tr>
 <tr><td>Release notes</td><td><a href="CHANGELOG.md">CHANGELOG.md</a></td></tr>
 </table>
+
+## Install
+
+1. Download `Obelisk-Setup-2.12.2.exe` (about 200 MB) from the [latest release](https://github.com/flankyr/obelisk-showcase/releases/latest) and open it. Nothing else is needed.
+2. The installer is not signed yet, so Windows may show "Windows protected your PC". Select **More info**, then **Run anyway**.
+3. Create a local account. It stays on your computer.
+
+Obelisk gets option quotes from Yahoo Finance, about 15 minutes delayed and for personal use only. New versions install themselves. To remove it, use **Settings > Apps** in Windows. [Terms](docs/TERMS.md) · [Privacy](docs/PRIVACY.md)
 
 ## How the engine works
 
@@ -105,7 +114,7 @@ The installer is built on GitHub, then installed, used and removed on a separate
 
 ## Status
 
-Maintained. The planned features are complete, and further work is limited to fixes and data changes. A public installer depends on market data licensing.
+Maintained. The planned features are complete, and further work is limited to fixes and data changes.
 
 ## Author
 

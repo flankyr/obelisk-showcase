@@ -5,13 +5,14 @@ December 2026. [Interactive version](https://flankyr.github.io/obelisk-showcase/
 
 ## Result
 
-- **None of 360 rules earned more than the market risk it carried.** Nor did any of the 66,420 rules in the second round,
-  or the 25 single-stock tests.
+- **None of 360 rules earned more than the market risk it carried.** Nor did any of the 66,420 rules in the wider test,
+  or the 25 single-stock tests. Of 260 rules tested later, one narrowly missed the bar set in
+  advance and [needs new data](#daily-hedging-and-machine-learning).
 - 21 rules made money after costs in both 2008-2016 and 2017-2025, by two standard errors or more. All sell puts, put spreads or
   covered calls. They did about as well as holding the fund at the same exposure.
 - Buying straddles and strangles lost money, including when the app called options cheap.
 - Taking profits early raised the win rate of all 105 published trades. It did not make one of them beat the fund.
-  [Why](#third-pass-early-exits-on-every-published-trade)
+  [Why](#early-exits-on-every-published-trade)
 
 ## Method
 
@@ -33,16 +34,17 @@ from the same weeks overlap. Standard errors allow for the overlap.
 
 | Idea | Source | Result here |
 |---|---|---|
-| Sell index volatility | AQR, "Understanding the Volatility Risk Premium"; Cboe PUT, BXM, CNDR and BFLY indexes | Puts and covered calls paid like the fund. Iron condors made about 1% of risk to 2025 and nothing since 2017 |
+| Sell index volatility | AQR, ["Understanding the Volatility Risk Premium"](https://www.aqr.com/Insights/Research/White-Papers/Understanding-the-Volatility-Risk-Premium); Cboe PUT, BXM, CNDR and BFLY indexes | Puts and covered calls paid like the fund. Iron condors made about 1% of risk to 2025 and nothing since 2017 |
 | Buy when past volatility is above implied, sell when below | Goyal and Saretto (2009), on single stocks | No effect on these funds |
-| Trade the volatility term structure | Vasquez (2017), Johnson (2017) | Nothing beyond stock exposure |
+| Trade the volatility term structure | [Vasquez (2017)](https://doi.org/10.1017/S002210901700076X), [Johnson (2017)](https://ideas.repec.org/a/cup/jfinqa/v52y2017i06p2461-2490_00.html) | Nothing beyond stock exposure |
 | Sell when IV rank is high | Common trading advice | No improvement |
 | Only trade above the 200-day average | Common trend filter | No improvement |
 | Close at half the credit or 21 days | Common trading advice | Lower average result per trade in every case, smaller worst losses |
 
-This agrees with recent work. Dew-Becker and Giglio (2025) find index option returns
-indistinguishable from fair over the past 15 years. O'Donovan and Yu (2025) find 17 of 24 option
-strategies profitable before trading costs and none after. Goyal and Saretto's and Vasquez's results
+This agrees with recent work. [Dew-Becker and Giglio (2025)](https://www.chicagofed.org/publications/working-papers/2025/2025-17)
+find that index option alphas over the past 15 years cannot be told apart from zero.
+[O'Donovan and Yu (2025)](https://papers.ssrn.com/abstract=4806038) find 17 of 24 hedged stock-option portfolios
+profitable before trading costs and none after. Goyal and Saretto's and Vasquez's results
 rank many stocks against each other, which needs single-stock data that is not free.
 
 ## Days to expiry
@@ -75,7 +77,7 @@ differences per unit of risk are within noise; 30 was best for the 16/5 put spre
   it. It is the limited-loss trade that passed in both halves without a filter. Over the fund at the
   same exposure it made +0.8% (standard error 0.6%), which is not distinguishable from zero.
 
-## Second round: early exits, 1 day to 18 months, two-factor filters
+## Wider test: exits, expiries and two-factor filters
 
 Rules fixed in advance. 16 trade types, 11 expiries, up to 10 exits and
 45 filters: 66,420 rules, checked at each daily close.
@@ -107,10 +109,10 @@ It is not an option edge:
 - Over all rules, shuffled signals produced as many passes. Within calls alone they did not.
 - The signal itself points the right way for the index since 2001, but not by a significant amount (t 1.1).
 
-## Third pass: early exits on every published trade
+## Early exits on every published trade
 
-Plan fixed in advance in `research/option-rules/PLAN3.md`. The first round held every trade to expiry, and the second
-tested exits on 16 trade types. This pass closes the same 105 trades early: same entries, strikes, sizes and costs, up
+Plan fixed in advance. The first test held every trade to expiry, and the wider test
+tried exits on 16 trade types. This one closes the same 105 trades early: same entries, strikes, sizes and costs, up
 to ten exits each. Covered calls are included for the first time. Exits are checked at each daily close and pay the
 bid-ask spread again.
 
@@ -155,7 +157,7 @@ expiry for 60 of the 105. For the other 45 the chosen exit did better than holdi
 Over all 930 combinations of trade and exit, 10 beat the fund by two standard errors. Chance alone would give about 21.
 A second way of measuring exposure gives the same answer.
 
-## Third round: single stocks
+## Single stocks
 
 Plan fixed in advance. Each month from February 2019 to November 2026, the 500 most
 traded shares: 46,756 stock-months, 1,350 stocks, DoltHub end-of-day quotes. Six published signals and their average
@@ -179,3 +181,15 @@ rank, trades over earnings, share momentum, and two-factor versions with a movin
 
 **Cheapest stocks to trade.** An exploratory check of 330 further rules on the 100 most traded shares and on quotes
 tighter than 5%. The ten best of 2019-2022 averaged +0.3% in 2023-2026 after full costs. None reached t 3.
+
+## Daily hedging and machine learning
+
+Plan fixed in advance. 260 rules that hedge the stock exposure every day, time volatility, trade one fund against
+another, or use machine learning. Full bid-ask spread, commissions and hedging costs.
+
+- **Selling hedged options all the time** earned a premium in 2008-2016 and about nothing in 2017-2025, even without costs.
+- **Machine learning**, trained on earlier years only: positive after costs but not significant (t 1.3).
+- **Relative value, skew and calendars** lost after costs.
+- None reached the bar set in advance (t 3). One rule narrowly missed, and versions of it tried afterwards passed. That is
+  weaker evidence, because they were chosen after seeing the first results. It also lost on 2026 data that no test had
+  used, and its loss is not limited. It needs a forward test, and Obelisk does not suggest it.

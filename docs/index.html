@@ -64,7 +64,7 @@
 
     <div class="panel sim">
       <div class="sim-head">
-        <div><h2>Simulation</h2><p class="note">4,000 price paths at your forecast volatility. Options stay priced at implied volatility, and exits are checked at each daily close</p></div>
+        <div><h2>Simulation</h2><p class="note">4,000 price paths at your forecast volatility. Options stay priced at implied volatility, and exits are checked at each daily close. Closing early pays the trading cost twice</p></div>
         <label class="dial"><span id="l-target">Profit target</span><output id="o-target"></output><input type="range" id="target" min="0" max="200" step="25"></label>
         <label class="dial"><span id="l-stop">Stop loss</span><output id="o-stop"></output><input type="range" id="stop" min="0" max="200" step="25"></label>
         <button id="run" type="button">Run new paths</button>
@@ -84,7 +84,7 @@
 
   <section id="research" class="research">
     <h2>105 trades, 18 years, five ways to close them</h2>
-    <p>Each point is one kind of trade, entered every week on SPY, QQQ and IWM from 2008 to 2025 at real bid and ask prices. Holding to expiry is the starting point because it needs no judgment and pays the bid-ask spread once. Pick another way to close and watch the points move.</p>
+    <p>Each point is one kind of trade, entered every week on SPY, QQQ and IWM from 2008 to 2025 (QQQ from 2011) at real bid and ask prices. Holding to expiry is the starting point because it needs no judgment and pays the bid-ask spread once. Pick another way to close and watch the points move.</p>
     <div class="controls stack">
       <div class="pick"><span id="l-exit">Closed at</span><div class="tabs" id="exit" role="radiogroup" aria-labelledby="l-exit"></div></div>
       <div class="pick"><span id="l-mode">Result</span><div class="tabs small" id="mode" role="radiogroup" aria-labelledby="l-mode">
@@ -105,7 +105,7 @@
       <div><dt>Profit targets</dt><dd>A 50% target won more often in all 105 trades. On profitable trades where the option is sold, it earned about as much per day held as waiting (1.10% against 1.09% of the risk every 30 days) and freed the money sooner.</dd></div>
       <div><dt>Your judgment</dt><dd>A 30-day straddle lost 8% on average when held. Sold at its best close every time, it would have made 42%. A trader has to capture about a sixth of that gap to break even. No fixed rule tested did, so Obelisk gives the odds and leaves the exit to you.</dd></div>
     </dl>
-    <p>In all, more than 67,000 rules were tested, including moving-average filters and single stocks. None beat holding the fund by more than chance would explain. Obelisk shows this record beside each trade. <a href="https://github.com/flankyr/obelisk-showcase/blob/main/docs/tested-rules.md">Method and full results</a></p>
+    <p>More than 68,000 rules were tested in all, including moving-average filters and single stocks. None proved a dependable advantage over holding the fund. One that hedges its stock exposure every day narrowly missed the bar set in advance, then lost on new 2026 data. Obelisk shows the record of the closest tested trade in its Analyzer. <a href="https://github.com/flankyr/obelisk-showcase/blob/main/docs/tested-rules.md">Method and full results</a></p>
   </section>
 
   <section id="video" class="walk">
@@ -122,7 +122,7 @@
       <div><dt>Engine</dt><dd>Python, NumPy and SciPy. Black–Scholes–Merton pricing, SVI volatility curves, a GARCH(1,1) forecast, and 20,000-path Monte Carlo simulation.</dd></div>
       <div><dt>App</dt><dd>React and TypeScript in Electron, with a Node API that listens only on the user's own computer. There is no Obelisk server.</dd></div>
       <div><dt>Checks</dt><dd>More than 1,500 engine tests and 200 API tests on every change. GitHub builds the installer, installs it on a clean Windows machine and uses it before it is accepted.</dd></div>
-      <div><dt>Availability</dt><dd>Version 2.12.1, in private testing. No public download yet, pending market data licensing.</dd></div>
+      <div><dt>Availability</dt><dd>Version 2.12.2, in private testing. No public download yet, pending market data licensing.</dd></div>
     </dl>
   </section>
 </main>

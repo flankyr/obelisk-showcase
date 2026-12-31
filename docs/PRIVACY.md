@@ -27,5 +27,7 @@ symbols you look up, under its own privacy policy:
 | US Treasury | Interest rates |
 | GitHub | Checks for a new version when the app opens |
 
-"Send feedback" opens a GitHub page in your browser with the text you wrote. It
-is sent only if you submit it there.
+"Send Feedback" opens a GitHub page in your browser with your text filled in, and
+the app version, theme, platform and current screen if you leave that box ticked.
+GitHub receives it when the page opens. It becomes a public issue only if you
+submit it there.

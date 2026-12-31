@@ -1,6 +1,6 @@
 # Release notes
 
-Obelisk is in private testing, so these versions are not available for download.
+Version 2.12.2 is the first public release. [Download](https://github.com/flankyr/obelisk-showcase/releases/latest)
 
 ## 2.12.2
 - After the market closes, Sandbox and journal positions are marked at the closing quotes instead of a model price

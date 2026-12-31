@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://flankyr.github.io/obelisk-showcase/assets/poster.jpg">
 <link rel="canonical" href="https://flankyr.github.io/obelisk-showcase/">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Obelisk","applicationCategory":"FinanceApplication","operatingSystem":"Windows 10, Windows 11","description":"Options screening, pricing and Monte Carlo simulation.","url":"https://flankyr.github.io/obelisk-showcase/","author":{"@type":"Person","name":"Usmaan Aslam","url":"https://github.com/flankyr"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Obelisk","applicationCategory":"FinanceApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"2.12.2","downloadUrl":"https://github.com/flankyr/obelisk-showcase/releases/latest","description":"Options screening, pricing and Monte Carlo simulation.","url":"https://flankyr.github.io/obelisk-showcase/","author":{"@type":"Person","name":"Usmaan Aslam","url":"https://github.com/flankyr"}}</script>
 <meta name="theme-color" content="#161412">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,7 +27,7 @@
     Obelisk
   </a>
   <nav aria-label="Page">
-    <a href="#lab">Demo</a><a href="#research">Research</a><a href="#video">Video</a><a href="https://github.com/flankyr/obelisk-showcase">GitHub</a>
+    <a href="#lab">Demo</a><a href="#research">Research</a><a href="#video">Video</a><a href="https://github.com/flankyr/obelisk-showcase/releases/latest">Download</a><a href="https://github.com/flankyr/obelisk-showcase">GitHub</a>
   </nav>
   <button class="quiet" id="theme" type="button">Light theme</button>
 </header>
@@ -35,7 +35,7 @@
 <main>
   <section class="intro">
     <h1>Options screening, pricing and simulation</h1>
-    <p>Obelisk is a Windows app built on a Python pricing engine. A small version of that engine runs on this page. Pick a trade and drag its strikes.</p>
+    <p>Obelisk is a Windows app built on a Python pricing engine. A small version of that engine runs on this page. Pick a trade and drag its strikes, or <a href="https://github.com/flankyr/obelisk-showcase/releases/latest">download the app for Windows</a>.</p>
   </section>
 
   <section id="lab" class="lab" aria-label="Interactive demo">
@@ -122,7 +122,7 @@
       <div><dt>Engine</dt><dd>Python, NumPy and SciPy. Black–Scholes–Merton pricing, SVI volatility curves, a GARCH(1,1) forecast, and 20,000-path Monte Carlo simulation.</dd></div>
       <div><dt>App</dt><dd>React and TypeScript in Electron, with a Node API that listens only on the user's own computer. There is no Obelisk server.</dd></div>
       <div><dt>Checks</dt><dd>More than 1,500 engine tests and 200 API tests on every change. GitHub builds the installer, installs it on a clean Windows machine and uses it before it is accepted.</dd></div>
-      <div><dt>Availability</dt><dd>Version 2.12.2, in private testing. No public download yet, pending market data licensing.</dd></div>
+      <div><dt>Availability</dt><dd><a href="https://github.com/flankyr/obelisk-showcase/releases/latest">Version 2.12.2 for Windows 10 and 11</a>, free for personal use. The installer is not signed yet, so Windows asks before it runs.</dd></div>
     </dl>
   </section>
 </main>

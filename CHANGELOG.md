@@ -5,10 +5,11 @@ Version 2.12.2 is the first public release. [Download](https://github.com/flanky
 ## 2.12.2
 - After the market closes, Sandbox and journal positions are marked at the closing quotes instead of a model price
 - Expected value of covered calls with dividends corrected
-- Diagonal spreads no longer report a second breakeven far from the stock price
+- Diagonal spreads no longer report a second breakeven far from the stock price, where nothing is at stake
 - Journal Sharpe and Sortino ratios labeled as per trade; backtest Sortino ratio uses the standard definition
 - Equity charts use even dollar steps
 - Clearer terms in setup, hints and the glossary
+- Feedback no longer includes the account name
 - Local API refuses every request that comes from a website
 
 ## 2.12.1

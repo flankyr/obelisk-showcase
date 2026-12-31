@@ -76,7 +76,7 @@ At the odds the market is pricing, every trade is worth exactly what it costs, b
 - **Is a profit target useful?** It won more often in all 105 trades. On profitable trades where the option is sold, it earned about the same per day held and freed the money sooner.
 - **What about a trader's judgment?** The Simulation, Sandbox and backtest record all show results with exits. The app gives the odds, and the trader decides when to close.
 
-More than 68,000 rules were tested in all, and none proved a dependable advantage over holding the fund. One rule that hedges its stock exposure every day came close; it was picked after seeing the results, so it needs new data before it counts. [Method and full results](docs/tested-rules.md)
+More than 68,000 rules were tested in all, and none proved a dependable advantage over holding the fund. One rule that hedges its stock exposure every day narrowly missed the bar set in advance. Versions of it chosen afterwards passed, but it lost on new 2026 data, so it is not treated as an advantage. [Method and full results](docs/tested-rules.md)
 
 ## Design decisions
 

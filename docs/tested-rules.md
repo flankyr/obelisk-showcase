@@ -6,7 +6,8 @@ December 2026. [Interactive version](https://flankyr.github.io/obelisk-showcase/
 ## Result
 
 - **None of 360 rules earned more than the market risk it carried.** Nor did any of the 66,420 rules in the wider test,
-  or the 25 single-stock tests. One rule in a later, exploratory round came close and [needs new data](#daily-hedging-and-machine-learning).
+  or the 25 single-stock tests. Of 260 rules tested later, one narrowly missed the bar set in
+  advance and [needs new data](#daily-hedging-and-machine-learning).
 - 21 rules made money after costs in both 2008-2016 and 2017-2025, by two standard errors or more. All sell puts, put spreads or
   covered calls. They did about as well as holding the fund at the same exposure.
 - Buying straddles and strangles lost money, including when the app called options cheap.
@@ -189,6 +190,6 @@ another, or use machine learning. Full bid-ask spread, commissions and hedging c
 - **Selling hedged options all the time** earned a premium in 2008-2016 and about nothing in 2017-2025, even without costs.
 - **Machine learning**, trained on earlier years only: positive after costs but not significant (t 1.3).
 - **Relative value, skew and calendars** lost after costs.
-- None reached the bar set in advance (t 3). One rule came close, and versions of it tried afterwards passed. That is
+- None reached the bar set in advance (t 3). One rule narrowly missed, and versions of it tried afterwards passed. That is
   weaker evidence, because they were chosen after seeing the first results. It also lost on 2026 data that no test had
   used, and its loss is not limited. It needs a forward test, and Obelisk does not suggest it.

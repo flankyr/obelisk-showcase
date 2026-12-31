@@ -2,6 +2,15 @@
 
 Obelisk is in private testing, so these versions are not available for download.
 
+## 2.12.2
+- After the market closes, Sandbox and journal positions are marked at the closing quotes instead of a model price
+- Expected value of covered calls with dividends corrected
+- Diagonal spreads no longer report a second breakeven far from the stock price
+- Journal Sharpe and Sortino ratios labeled as per trade; backtest Sortino ratio uses the standard definition
+- Equity charts use even dollar steps
+- Clearer terms in setup, hints and the glossary
+- Local API refuses every request that comes from a website
+
 ## 2.12.1
 - New logo in the app, on the taskbar and on the desktop
 - Taskbar icon base no longer too wide

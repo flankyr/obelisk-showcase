@@ -12,7 +12,7 @@ Obelisk is a desktop app that prices, ranks and simulates option trades. It is a
 The recording above is the [demo page](https://flankyr.github.io/obelisk-showcase/), which runs in your browser. Drag the strikes, set your own volatility forecast, and test exit rules on 4,000 simulated paths. It uses model prices, not market data.
 
 <table>
-<tr><td>Current version</td><td>2.12.1</td></tr>
+<tr><td>Current version</td><td>2.12.2</td></tr>
 <tr><td>Platform</td><td>Windows 10 and 11, 64-bit</td></tr>
 <tr><td>Built with</td><td>Python, Node.js, React, TypeScript, Electron</td></tr>
 <tr><td>Availability</td><td>Private testing. No public download yet, pending market data licensing.</td></tr>
@@ -45,7 +45,7 @@ At the odds the market is pricing, every trade is worth exactly what it costs, b
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/simulation-dark.webp"><img src="images/simulation-light.webp" alt="Simulation: price paths, profit and loss at exit, and exit rules compared with holding to expiry"></picture>
 
-*Monte Carlo simulation of the same trade. The exit rules win more often, 46% against 28%, and expected profit falls from $45 to $11.*
+*Monte Carlo simulation of the same trade. The exit rules win more often, 46% against 28%, and expected profit falls from $55 to $14.*
 
 <table>
 <tr>
